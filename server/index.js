@@ -206,6 +206,15 @@ app.use("/api/notifications", authMiddleware, onlyWrites(writeLimiter), notifica
 app.use("/api/cv",            cvRouter);
 
 // =============================================
+// API 404 - must run before the SPA fallback.
+// Without it, an unknown or misspelled /api path answers with index.html and
+// status 200, so the client tries to JSON-parse an HTML document.
+// =============================================
+app.use("/api", (req, res) => {
+  res.status(404).json({ error: `API endpoint not found: ${req.method} ${req.baseUrl}` });
+});
+
+// =============================================
 // SPA Fallback
 // =============================================
 app.get("*", (req, res) => {
