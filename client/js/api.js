@@ -64,6 +64,13 @@ const Api = (() => {
       throw new Error('Invalid or expired session token. Please log in again.');
     }
 
+    const contentType = res.headers.get('content-type') || '';
+    if (!contentType.includes('application/json')) {
+      // A proxy error page or a misrouted request must not surface as
+      // "Unexpected token '<'" from res.json().
+      throw new Error(`Unexpected ${res.status} response from the server. Please try again.`);
+    }
+
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || `Request failed: ${res.status}`);
     return data;
