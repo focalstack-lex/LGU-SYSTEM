@@ -65,6 +65,23 @@ function isValidUUID(val) {
 }
 
 /**
+ * Normalizes an optional event reference.
+ * Returns { ok: true, value } where value is either a canonical UUID or null
+ * (general fund). Returns { ok: false } for anything else, so callers can
+ * reject a malformed id instead of silently reclassifying the money.
+ */
+const EVENT_ID_SENTINELS = new Set(['GENERAL', 'null']);
+
+function normalizeEventId(val) {
+  if (val === undefined || val === null) return { ok: true, value: null };
+  if (typeof val !== 'string') return { ok: false, value: null };
+  const trimmed = val.trim();
+  if (trimmed === '' || EVENT_ID_SENTINELS.has(trimmed)) return { ok: true, value: null };
+  if (UUID_REGEX.test(trimmed)) return { ok: true, value: trimmed };
+  return { ok: false, value: null };
+}
+
+/**
  * Checks that all required fields are present and non-empty.
  * Returns null if valid, or an error message string if not.
  */
@@ -84,5 +101,6 @@ module.exports = {
   isPositiveNumber,
   isValidEnum,
   isValidUUID,
+  normalizeEventId,
   assertRequired,
 };

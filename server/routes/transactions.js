@@ -2,7 +2,7 @@ const express  = require('express');
 const multer   = require('multer');
 const router   = express.Router();
 const supabase = require('../lib/supabase');
-const { sanitizeText, validateDriveUrl, isPositiveNumber, isValidEnum, isValidUUID, assertRequired } = require('../lib/validate');
+const { sanitizeText, validateDriveUrl, isPositiveNumber, isValidEnum, isValidUUID, normalizeEventId, assertRequired } = require('../lib/validate');
 const { logAudit } = require('../lib/audit');
 const { logError } = require('../lib/logger');
 const { requireAdmin, requireOfficer } = require('../middleware/roles');
@@ -138,10 +138,13 @@ router.post('/', requireOfficer, parseReceiptWhenMultipart, async (req, res) => 
     ? undefined
     : req.body.use_allocation === true || req.body.use_allocation === 'true';
 
-  // Normalize event_id ('GENERAL' or empty string -> null)
-  const cleanEventId = (event_id === 'GENERAL' || event_id === '' || event_id === 'null' || !event_id)
-    ? null
-    : (isValidUUID(event_id) ? event_id : null);
+  // Normalize event_id ('GENERAL', 'null', empty string -> null). A malformed
+  // id is rejected: silently nulling it would book the money to General Fund.
+  const eventId = normalizeEventId(event_id);
+  if (!eventId.ok) {
+    return res.status(400).json({ error: 'Invalid event id.' });
+  }
+  const cleanEventId = eventId.value;
 
   // 1. Required field check (event_id is optional for General Income)
   const missing = assertRequired({ type, amount, description, transaction_date });
@@ -342,11 +345,13 @@ router.post('/bulk', requireAdmin, async (req, res) => {
       return res.status(400).json({ error: `Row ${i + 1} error: Amount must be > 0.` });
     }
     
-    // Normalize event_id ('GENERAL', 'null', empty string -> null)
-    const rawEvId = tx.event_id;
-    tx.event_id = (rawEvId === 'GENERAL' || rawEvId === '' || rawEvId === 'null' || !rawEvId)
-      ? null
-      : (isValidUUID(rawEvId) ? rawEvId : null);
+    // Normalize event_id ('GENERAL', 'null', empty string -> null). A
+    // malformed id rejects the whole row rather than reclassifying it.
+    const evId = normalizeEventId(tx.event_id);
+    if (!evId.ok) {
+      return res.status(400).json({ error: `Row ${i + 1} error: Invalid event id.` });
+    }
+    tx.event_id = evId.value;
 
     // Transform inline for insertion
     tx.amount = Number(tx.amount);
