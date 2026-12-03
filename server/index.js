@@ -167,6 +167,14 @@ const clientDir = require("fs").existsSync(path.join(builtClientDir, "index.html
   ? builtClientDir
   : path.join(__dirname, "../client");
 console.log(`Serving frontend from ${path.relative(path.join(__dirname, ".."), clientDir)}`);
+
+// Build/config files that must never be downloadable. Without a dist build the
+// raw client/ tree is served, and that tree contains package.json,
+// vite.config.mjs and editor backups.
+const BLOCKED_STATIC = /^\/(?:package(?:-lock)?\.json|vite\.config\.mjs|.+\.bak)$/i;
+app.use((req, res, next) => (
+  BLOCKED_STATIC.test(req.path) ? res.status(404).end() : next()
+));
 app.use(express.static(clientDir));
 
 // Standalone portal pages - static handler can't resolve extensionless
