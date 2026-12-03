@@ -145,7 +145,7 @@ const writeLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders:   false,
   message:         { error: 'Too many write requests. Slow down.' },
-  keyGenerator:    (req) => req.user?.id || ipKeyGenerator(req),
+  keyGenerator:    (req) => req.user?.id || ipKeyGenerator(req.ip),
 });
 
 // Wrapper so a limiter only counts mutating requests (GET/HEAD/OPTIONS pass through).
