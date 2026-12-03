@@ -14,6 +14,17 @@ const Api = (() => {
   const _cache = new Map();
   // In-flight Promise Map to deduplicate concurrent requests
   const _inFlight = new Map();
+  // Every cache key is prefixed with the signed-in user id. Without this,
+  // a sign-out followed by a different sign-in in the same tab reuses the
+  // previous account's responses until the TTL expires.
+  let _cacheScope = 'anon';
+
+  function setScope(userId) {
+    const next = userId ? String(userId) : 'anon';
+    if (next === _cacheScope) return;
+    _cacheScope = next;
+    invalidateCache();
+  }
 
   function invalidateCache(...prefixes) {
     if (prefixes.length === 0 || (prefixes.length === 1 && !prefixes[0])) {
@@ -60,7 +71,7 @@ const Api = (() => {
 
   async function _request(method, path, body = null, isFormData = false, ttlMs = 0) {
     const isGet = method.toUpperCase() === 'GET';
-    const cacheKey = `${path}`;
+    const cacheKey = `${_cacheScope}:${path}`;
 
     // 1. SWR Cache check for GET requests
     if (isGet && ttlMs > 0 && _cache.has(cacheKey)) {
@@ -666,6 +677,7 @@ const Api = (() => {
     rosterRequests,
     profile,
     request: _request,
+    setScope,
     invalidateCache,
     hasCache,
     getCache,
