@@ -1,7 +1,7 @@
 <!-- code-map
-generated: 2026-12-03T03:38:55.232Z
-commit: f63da72
-fingerprint: 85d8d9b3ab030548
+generated: 2026-12-03T03:48:23.723Z
+commit: 778ad36
+fingerprint: 95182a069f2262ea
 -->
 # Code Map (Agent Navigation)
 
@@ -14,8 +14,8 @@ disagree, the code wins and the map is regenerated.
 
 ## Summary
 
-- Files indexed: 199
-- Total lines indexed: 53,892
+- Files indexed: 200
+- Total lines indexed: 53,910
 - Anchor index emitted for files over 300 lines: 38
 
 ### Areas
@@ -31,7 +31,7 @@ disagree, the code wins and the map is regenerated.
 | `client/js/officer` | 2 | 3,346 |
 | `client/styles` | 6 | 14,365 |
 | `electron` | 3 | 358 |
-| `scripts` | 72 | 7,799 |
+| `scripts` | 73 | 7,817 |
 | `server` | 1 | 252 |
 | `server/lib` | 8 | 731 |
 | `server/middleware` | 2 | 122 |
@@ -220,6 +220,7 @@ disagree, the code wins and the map is regenerated.
 | `smoke-test-static-guard.js` | 21 | Smoke Test Static Guard |
 | `smoke-test-api-404.js` | 19 | Smoke Test Api 404 |
 | `smoke-test-api-groups.js` | 19 | Smoke Test Api Groups |
+| `smoke-test-rate-limit-key.js` | 18 | Smoke Test Rate Limit Key |
 | `check-col.js` | 14 | Check Col |
 | `cleanup.js` | 10 | Cleanup |
 
