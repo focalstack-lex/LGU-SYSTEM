@@ -536,9 +536,11 @@
         return;
       }
       _bootedUserId = session.user.id;
+      if (window.Api?.setScope) Api.setScope(session.user.id);
       await bootApp(session);
     } else {
       _bootedUserId = null;
+      if (window.Api?.setScope) Api.setScope(null);
       // Fresh login should start at the dashboard, not a stale last view
       try { sessionStorage.removeItem('lastView'); } catch { /* storage unavailable */ }
       UI.showScreen('auth');
@@ -793,6 +795,9 @@
 
   // ---- Boot App ----
   async function bootApp(session) {
+    // Scope every cached API response to this account before any loader runs.
+    if (window.Api?.setScope) Api.setScope(session.user.id);
+
     // ---- Email confirmation gate ----
     if (!session.user.email_confirmed_at) {
       await Auth.logout();

@@ -1,0 +1,33 @@
+# Keep text files LF in the repository and in the working tree so tools that
+# compare byte content (scripts/generate-code-map.mjs) behave identically on
+# Windows and Linux. Without this, core.autocrlf=true rewrites every line and
+# makes the code-map check report a false stale result.
+* text=auto
+
+*.js    text eol=lf
+*.cjs   text eol=lf
+*.mjs   text eol=lf
+*.json  text eol=lf
+*.md    text eol=lf
+*.css   text eol=lf
+*.html  text eol=lf
+*.sql   text eol=lf
+*.yml   text eol=lf
+*.yaml  text eol=lf
+*.sh    text eol=lf
+
+# Binary assets must never be converted.
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.webp  binary
+*.gif   binary
+*.ico   binary
+*.pdf   binary
+*.docx  binary
+*.woff  binary
+*.woff2 binary
+*.ttf   binary
+*.otf   binary
+*.mp4   binary
+*.zip   binary
