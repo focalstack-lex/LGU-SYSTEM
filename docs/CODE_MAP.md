@@ -1,7 +1,7 @@
 <!-- code-map
-generated: 2026-10-09T07:34:55.541Z
-commit: 65262ab
-fingerprint: 8f1b4da3fe3ab73b
+generated: 2026-12-03T03:48:23.723Z
+commit: 778ad36
+fingerprint: 95182a069f2262ea
 -->
 # Code Map (Agent Navigation)
 
@@ -14,8 +14,8 @@ disagree, the code wins and the map is regenerated.
 
 ## Summary
 
-- Files indexed: 194
-- Total lines indexed: 53,639
+- Files indexed: 200
+- Total lines indexed: 53,910
 - Anchor index emitted for files over 300 lines: 38
 
 ### Areas
@@ -25,20 +25,20 @@ disagree, the code wins and the map is regenerated.
 | `.` | 2 | 2,221 |
 | `client` | 7 | 3,521 |
 | `client/feedback` | 2 | 225 |
-| `client/js` | 30 | 12,446 |
+| `client/js` | 30 | 12,470 |
 | `client/js/entry` | 7 | 81 |
 | `client/js/faculty` | 1 | 489 |
 | `client/js/officer` | 2 | 3,346 |
 | `client/styles` | 6 | 14,365 |
 | `electron` | 3 | 358 |
-| `scripts` | 68 | 7,647 |
-| `server` | 1 | 235 |
-| `server/lib` | 8 | 713 |
+| `scripts` | 73 | 7,817 |
+| `server` | 1 | 252 |
+| `server/lib` | 8 | 731 |
 | `server/middleware` | 2 | 122 |
-| `server/routes` | 13 | 4,396 |
+| `server/routes` | 13 | 4,401 |
 | `supabase/migrations` | 37 | 2,827 |
 | `supabase/policies` | 1 | 90 |
-| `tests` | 3 | 432 |
+| `tests` | 4 | 469 |
 | `tests/electron` | 1 | 125 |
 
 ## .
@@ -72,11 +72,11 @@ disagree, the code wins and the map is regenerated.
 | File | Lines | Purpose |
 |---|---:|---|
 | `ai-assistant.js` | 1445 | Grizz: COE Mascot AI Assistant |
-| `app.js` | 966 | Main Application Router |
+| `app.js` | 971 | Main Application Router |
 | `units.js` | 943 | Credit Unit Tracker View Module |
 | `admin.js` | 905 | Admin View Module (Phase 4) |
 | `cv-builder.js` | 857 | College of Engineering CV Builder |
-| `api.js` | 680 | API Helper Module with SWR Pre-Caching |
+| `api.js` | 699 | API Helper Module with SWR Pre-Caching |
 | `enrollment.js` | 653 | Student Enrollment Verification (Phase B). |
 | `profile.js` | 614 | User Account Profile & Settings Controller |
 | `ui.js` | 547 | Shared UI Utilities |
@@ -153,8 +153,8 @@ disagree, the code wins and the map is regenerated.
 | `qa-comprehensive-verify.js` | 407 | Full Automated QA Test Suite |
 | `security-attack-sim.js` | 371 | scripts/security-attack-sim.js |
 | `stress-test-general-assembly.js` | 318 | stress-test-general-assembly.js |
+| `generate-code-map.mjs` | 313 | Agent Navigation Map Generator |
 | `verify-nav-consolidation.mjs` | 313 | Verify Nav Consolidation |
-| `generate-code-map.mjs` | 310 | Agent Navigation Map Generator |
 | `student-walkthrough.mjs` | 297 | Student Walkthrough |
 | `verify-ui-audit-fixes.mjs` | 291 | Verify Ui Audit Fixes |
 | `lib-capture-mocks.mjs` | 253 | lib-capture-mocks.mjs |
@@ -190,12 +190,14 @@ disagree, the code wins and the map is regenerated.
 | `apply-tracker-schema.js` | 65 | Apply Tracker Schema |
 | `apply-fund-mgmt.js` | 64 | Apply Fund Mgmt |
 | `seed-lec-lab.js` | 62 | Seed Lec Lab |
+| `verify-cache-scope.mjs` | 60 | Verify Cache Scope |
 | `format-roster-names.js` | 55 | Format Roster Names |
 | `smoke-test-pilot-gate.js` | 55 | Smoke Test Pilot Gate |
 | `generate-migration-017.js` | 54 | Generate Migration 017 |
 | `verify-cv-builder-header.mjs` | 52 | Verify Cv Builder Header |
 | `check-event-budget-state.js` | 50 | Check Event Budget State |
 | `convert-avatars-to-webp.js` | 50 | Convert Avatars To Webp |
+| `verify-api-json-guard.mjs` | 49 | Verify Api Json Guard |
 | `shoot-mobile-audit.mjs` | 48 | Shoot Mobile Audit |
 | `verify-verification-gate.mjs` | 47 | Verify Verification Gate |
 | `capture-skeleton-shots.mjs` | 44 | Capture Skeleton Shots |
@@ -215,7 +217,10 @@ disagree, the code wins and the map is regenerated.
 | `smoke-test-faculty-ui.js` | 24 | Smoke Test Faculty Ui |
 | `smoke-test-enrollment-ui.js` | 23 | Smoke Test Enrollment Ui |
 | `cleanup_allocations.js` | 22 | Cleanup Allocations |
+| `smoke-test-static-guard.js` | 21 | Smoke Test Static Guard |
+| `smoke-test-api-404.js` | 19 | Smoke Test Api 404 |
 | `smoke-test-api-groups.js` | 19 | Smoke Test Api Groups |
+| `smoke-test-rate-limit-key.js` | 18 | Smoke Test Rate Limit Key |
 | `check-col.js` | 14 | Check Col |
 | `cleanup.js` | 10 | Cleanup |
 
@@ -223,14 +228,14 @@ disagree, the code wins and the map is regenerated.
 
 | File | Lines | Purpose |
 |---|---:|---|
-| `index.js` | 235 | Index |
+| `index.js` | 252 | Index |
 
 ## server/lib
 
 | File | Lines | Purpose |
 |---|---:|---|
 | `email.js` | 447 | server/lib/email.js - Brevo API Helper |
-| `validate.js` | 89 | server/lib/validate.js - Input Validation & Sanitization |
+| `validate.js` | 107 | server/lib/validate.js - Input Validation & Sanitization |
 | `curriculum.js` | 45 | server/lib/curriculum.js - Pure validation helpers for the |
 | `keepAlive.js` | 35 | server/lib/keepAlive.js |
 | `enrollment.js` | 32 | server/lib/enrollment.js - Pure submission state machine. |
@@ -252,7 +257,7 @@ disagree, the code wins and the map is regenerated.
 | `units.js` | 717 | server/routes/units.js - Credit Unit Tracker API |
 | `admin.js` | 526 | server/routes/admin.js - Admin-Only Operations |
 | `reports.js` | 470 | Reports |
-| `transactions.js` | 454 | Transactions |
+| `transactions.js` | 459 | Transactions |
 | `faculty.js` | 440 | server/routes/faculty.js - Load evaluation + SA encoding queue (Phase B). |
 | `cv.js` | 381 | CV field sanitation |
 | `events.js` | 358 | Events |
@@ -318,6 +323,7 @@ disagree, the code wins and the map is regenerated.
 | `grizz-recommend.test.js` | 216 | tests/grizz-recommend.test.js |
 | `enrollment-journey.test.js` | 117 | tests/enrollment-journey.test.js |
 | `enrollment-eligibility.test.js` | 99 | tests/enrollment-eligibility.test.js |
+| `transaction-event-id.test.js` | 37 | Transaction Event Id.Test |
 
 ## tests/electron
 
@@ -585,12 +591,12 @@ resolves to a window instead of a full read.
 - 1122: `#profile-security-email` | 1128: `#profile-new-password` | 1133: `#profile-confirm-password`
 - 1136: `#profile-security-feedback` | 1139: `#profile-save-security-btn`
 
-### `client/js/app.js` (966 lines)
+### `client/js/app.js` (971 lines)
 
 - 24: `friendlyLoginError()` | 88: `handleGoogleAuth()` | 149: `checkRosterVerification()`
-- 170: `applyOnboardingState()` | 195: `showOnboardingModal()` | 590: `navigateTo()`
-- 641: `bindMobileMoreSheet()` | 648: `preventScrollOutsideSheet()` | 655: `openSheet()`
-- 669: `closeSheet()` | 795: `bootApp()` | 821: `isOffline()`
+- 170: `applyOnboardingState()` | 195: `showOnboardingModal()` | 592: `navigateTo()`
+- 643: `bindMobileMoreSheet()` | 650: `preventScrollOutsideSheet()` | 657: `openSheet()`
+- 671: `closeSheet()` | 797: `bootApp()` | 826: `isOffline()`
 
 ### `client/js/units.js` (943 lines)
 
@@ -652,13 +658,13 @@ resolves to a window instead of a full read.
 - 83: `applyComponentOutcomes()` | 91: `isMissingRelation()` | 258: `drawLetterhead()`
 - 343: `tableHeader()`
 
-### `client/js/api.js` (680 lines)
+### `client/js/api.js` (699 lines)
 
-- 5: `Api()` | 7: `_getToken()` | 18: `invalidateCache()`
-- 31: `hasCache()` | 35: `getCache()` | 40: `_fetchRaw()`
-- 61: `_request()` | 68: `isFresh()` | 77: `bgFetch()`
-- 102: `fetchPromise()` | 226: `request()` | 231: `prefetchAll()`
-- 424: `email()`
+- 5: `Api()` | 7: `_getToken()` | 22: `setScope()`
+- 29: `invalidateCache()` | 42: `hasCache()` | 46: `getCache()`
+- 51: `_fetchRaw()` | 79: `_request()` | 86: `isFresh()`
+- 95: `bgFetch()` | 120: `fetchPromise()` | 244: `request()`
+- 249: `prefetchAll()` | 442: `email()`
 
 ### `client/js/enrollment.js` (653 lines)
 
@@ -745,9 +751,9 @@ resolves to a window instead of a full read.
 - 11: `signReceipt()` | 24: `fmtDate()` | 51: `summary()`
 - 126: `firstMonthStr()` | 141: `month()`
 
-### `server/routes/transactions.js` (454 lines)
+### `server/routes/transactions.js` (459 lines)
 
-- 35: `parseReceiptWhenMultipart()` | 51: `signReceipt()` | 142: `cleanEventId()`
+- 35: `parseReceiptWhenMultipart()` | 51: `signReceipt()`
 
 ### `server/lib/email.js` (447 lines)
 
@@ -820,18 +826,19 @@ resolves to a window instead of a full read.
 - 147: `promise()` | 193: `simulateBurstRegistration()` | 260: `simulateExecutiveQueueProcessing()`
 - 301: `runAll()`
 
+### `scripts/generate-code-map.mjs` (313 lines)
+
+- 44: `walk()` | 65: `stripCommentPrefix()` | 78: `purposeOf()`
+- 93: `humanize()` | 102: `anchorsFor()` | 142: `kind()`
+- 143: `target()` | 154: `areaOf()` | 164: `build()`
+- 296: `normalizeEol()`
+
 ### `scripts/verify-nav-consolidation.mjs` (313 lines)
 
 - 15: `json()` | 20: `check()` | 21: `shot()`
 - 23: `newPage()` | 37: `student()` | 49: `activeView()`
 - 50: `activeNav()` | 51: `activeTabs()` | 52: `click()`
 - 201: `tinyText()` | 218: `officer()`
-
-### `scripts/generate-code-map.mjs` (310 lines)
-
-- 44: `walk()` | 65: `stripCommentPrefix()` | 78: `purposeOf()`
-- 93: `humanize()` | 102: `anchorsFor()` | 142: `kind()`
-- 143: `target()` | 154: `areaOf()` | 164: `build()`
 
 ## Entry Points
 

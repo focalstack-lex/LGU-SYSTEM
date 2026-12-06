@@ -290,9 +290,12 @@ if (CHECK) {
   const existing = readFileSync(OUT, 'utf8');
   // Compare the body only, ignoring the volatile header (timestamp and commit).
   // Comparing content rather than just the fingerprint also catches hand edits,
-  // which the "do not edit by hand" rule forbids.
-  const existingBody = existing.replace(/^<!-- code-map[\s\S]*?-->\r?\n/, '');
-  if (existingBody !== body) {
+  // which the "do not edit by hand" rule forbids. Line endings are normalised
+  // first: a Windows checkout with core.autocrlf=true stores CRLF on disk while
+  // the generator always emits LF, which made this check fail on identical maps.
+  const normalizeEol = (text) => text.replace(/\r\n/g, '\n');
+  const existingBody = normalizeEol(existing.replace(/^<!-- code-map[\s\S]*?-->\r?\n/, ''));
+  if (existingBody !== normalizeEol(body)) {
     const m = existing.match(/fingerprint: ([0-9a-f]+)/);
     console.error(
       `CODE MAP STALE: committed map does not match the source. ` +

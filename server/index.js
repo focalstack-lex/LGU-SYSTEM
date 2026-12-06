@@ -145,7 +145,7 @@ const writeLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders:   false,
   message:         { error: 'Too many write requests. Slow down.' },
-  keyGenerator:    (req) => req.user?.id || ipKeyGenerator(req),
+  keyGenerator:    (req) => req.user?.id || ipKeyGenerator(req.ip),
 });
 
 // Wrapper so a limiter only counts mutating requests (GET/HEAD/OPTIONS pass through).
@@ -167,6 +167,14 @@ const clientDir = require("fs").existsSync(path.join(builtClientDir, "index.html
   ? builtClientDir
   : path.join(__dirname, "../client");
 console.log(`Serving frontend from ${path.relative(path.join(__dirname, ".."), clientDir)}`);
+
+// Build/config files that must never be downloadable. Without a dist build the
+// raw client/ tree is served, and that tree contains package.json,
+// vite.config.mjs and editor backups.
+const BLOCKED_STATIC = /^\/(?:package(?:-lock)?\.json|vite\.config\.mjs|.+\.bak)$/i;
+app.use((req, res, next) => (
+  BLOCKED_STATIC.test(req.path) ? res.status(404).end() : next()
+));
 app.use(express.static(clientDir));
 
 // Standalone portal pages - static handler can't resolve extensionless
@@ -204,6 +212,15 @@ app.use("/api/notifications", authMiddleware, onlyWrites(writeLimiter), notifica
 // apply their own per-user save limiter - a mount-level writeLimiter would run
 // before auth and key on IP, i.e. one shared bucket for all of campus Wi-Fi.
 app.use("/api/cv",            cvRouter);
+
+// =============================================
+// API 404 - must run before the SPA fallback.
+// Without it, an unknown or misspelled /api path answers with index.html and
+// status 200, so the client tries to JSON-parse an HTML document.
+// =============================================
+app.use("/api", (req, res) => {
+  res.status(404).json({ error: `API endpoint not found: ${req.method} ${req.baseUrl}` });
+});
 
 // =============================================
 // SPA Fallback
