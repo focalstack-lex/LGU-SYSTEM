@@ -33,6 +33,7 @@ const PAGES = {
   faculty: 'faculty.html',
   'cv-builder': 'cv-builder.html',
   'cv-verify': 'cv-verify.html',
+  transparency: 'transparency.html',
   feedback: 'feedback/index.html',
   'feedback-view': 'feedback/view/index.html',
 };

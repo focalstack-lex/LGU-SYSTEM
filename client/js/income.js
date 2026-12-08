@@ -5,6 +5,10 @@
 const Income = (() => {
 
   async function load() {
+    const stateEl = document.getElementById('income-state');
+    const tableWrap = document.getElementById('income-table-wrapper');
+    const mobileCards = document.getElementById('income-mobile-cards');
+
     try {
       // Query income types directly from server with pagination support
       const res = await Api.transactions.list({
@@ -13,11 +17,28 @@ const Income = (() => {
         limit: 100
       });
       const incomes = Array.isArray(res) ? res : (res.data || []);
+      if (stateEl) stateEl.innerHTML = '';
+      if (tableWrap) tableWrap.classList.remove('hidden');
+      if (mobileCards) mobileCards.classList.remove('hidden');
       renderTable(incomes);
       renderMobileCards(incomes);
     } catch (err) {
-      document.getElementById('income-table-body').innerHTML =
-        `<tr><td colspan="5" class="loading-state">Failed to load income history.</td></tr>`;
+      console.error('Income load failed:', err);
+      if (stateEl) {
+        if (tableWrap) tableWrap.classList.add('hidden');
+        if (mobileCards) mobileCards.classList.add('hidden');
+        UI.dataState(stateEl, {
+          state: 'error',
+          title: 'Could not load income history',
+          message: err?.message || 'Check your connection and try again.',
+          retry: () => load()
+        });
+      } else {
+        const tbody = document.getElementById('income-table-body');
+        if (tbody) {
+          tbody.innerHTML = `<tr><td colspan="5" class="loading-state" role="alert">Failed to load income history.</td></tr>`;
+        }
+      }
     }
   }
 

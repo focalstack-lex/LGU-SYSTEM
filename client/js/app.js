@@ -37,7 +37,9 @@
 
     const emailEl = document.getElementById('login-email');
     const passEl  = document.getElementById('login-password');
+    const statusEl = document.getElementById('login-status');
     errEl.classList.add('hidden');
+    if (statusEl) statusEl.classList.add('hidden');
     emailEl.removeAttribute('aria-invalid');
     passEl.removeAttribute('aria-invalid');
 
@@ -80,6 +82,179 @@
       e.preventDefault(); // stop implicit form submission from clicking a second time
       document.getElementById('login-btn').click();
     }
+  });
+
+  // ---- Password Recovery ----
+  let _inPasswordRecovery = false;
+
+  function showRecoveryForm() {
+    _inPasswordRecovery = true;
+    const loginForm = document.getElementById('login-form');
+    const recoveryForm = document.getElementById('recovery-form');
+    const recErr = document.getElementById('recovery-error');
+    const recStatus = document.getElementById('recovery-status');
+    UI.showScreen('auth');
+    if (loginForm) {
+      loginForm.classList.remove('active');
+      loginForm.classList.add('hidden');
+    }
+    if (recoveryForm) {
+      recoveryForm.classList.remove('hidden');
+      recoveryForm.classList.add('active');
+    }
+    if (recErr) recErr.classList.add('hidden');
+    if (recStatus) recStatus.classList.add('hidden');
+    document.getElementById('recovery-new-password')?.focus();
+  }
+
+  function hideRecoveryForm() {
+    _inPasswordRecovery = false;
+    const loginForm = document.getElementById('login-form');
+    const recoveryForm = document.getElementById('recovery-form');
+    if (recoveryForm) {
+      recoveryForm.classList.remove('active');
+      recoveryForm.classList.add('hidden');
+      recoveryForm.reset();
+    }
+    if (loginForm) {
+      loginForm.classList.remove('hidden');
+      loginForm.classList.add('active');
+    }
+  }
+
+  document.getElementById('forgot-password-btn')?.addEventListener('click', async () => {
+    const emailEl = document.getElementById('login-email');
+    const errEl = document.getElementById('login-error');
+    const statusEl = document.getElementById('login-status');
+    const forgotBtn = document.getElementById('forgot-password-btn');
+    const email = emailEl?.value.trim() || '';
+
+    if (errEl) errEl.classList.add('hidden');
+    if (statusEl) statusEl.classList.add('hidden');
+    emailEl?.removeAttribute('aria-invalid');
+
+    if (!email || !email.includes('@')) {
+      if (errEl) {
+        errEl.textContent = 'Enter your email address first so we can send a reset link.';
+        errEl.classList.remove('hidden');
+      }
+      if (emailEl) {
+        emailEl.setAttribute('aria-invalid', 'true');
+        emailEl.focus();
+      }
+      return;
+    }
+
+    if (forgotBtn) {
+      forgotBtn.disabled = true;
+      forgotBtn.textContent = 'Sending…';
+    }
+    try {
+      await Auth.requestPasswordReset(email);
+      if (statusEl) {
+        statusEl.textContent = 'If that email is registered, a reset link has been sent.';
+        statusEl.classList.remove('hidden');
+      }
+    } catch (err) {
+      const msg = String(err?.message || '').toLowerCase();
+      if (msg.includes('failed to fetch') || msg.includes('network') || msg.includes('not initialized')) {
+        if (errEl) {
+          errEl.textContent = 'Could not reach the server. Check your connection and try again.';
+          errEl.classList.remove('hidden');
+        }
+      } else if (msg.includes('rate limit') || msg.includes('too many')) {
+        if (errEl) {
+          errEl.textContent = 'Too many reset requests. Please wait a minute and try again.';
+          errEl.classList.remove('hidden');
+        }
+      } else if (statusEl) {
+        // Generic response avoids leaking whether an account exists.
+        statusEl.textContent = 'If that email is registered, a reset link has been sent.';
+        statusEl.classList.remove('hidden');
+      }
+    } finally {
+      if (forgotBtn) {
+        forgotBtn.disabled = false;
+        forgotBtn.textContent = 'Forgot password?';
+      }
+    }
+  });
+
+  document.getElementById('recovery-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const newEl = document.getElementById('recovery-new-password');
+    const confirmEl = document.getElementById('recovery-confirm-password');
+    const errEl = document.getElementById('recovery-error');
+    const statusEl = document.getElementById('recovery-status');
+    const submitBtn = document.getElementById('recovery-submit-btn');
+
+    if (errEl) errEl.classList.add('hidden');
+    if (statusEl) statusEl.classList.add('hidden');
+    newEl?.removeAttribute('aria-invalid');
+    confirmEl?.removeAttribute('aria-invalid');
+
+    const newPass = newEl?.value || '';
+    const confirmPass = confirmEl?.value || '';
+
+    if (newPass.length < 6) {
+      if (errEl) {
+        errEl.textContent = 'Password must be at least 6 characters.';
+        errEl.classList.remove('hidden');
+      }
+      if (newEl) {
+        newEl.setAttribute('aria-invalid', 'true');
+        newEl.focus();
+      }
+      return;
+    }
+
+    if (newPass !== confirmPass) {
+      if (errEl) {
+        errEl.textContent = 'Passwords do not match.';
+        errEl.classList.remove('hidden');
+      }
+      if (confirmEl) {
+        confirmEl.setAttribute('aria-invalid', 'true');
+        confirmEl.focus();
+      }
+      return;
+    }
+
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Updating…';
+    }
+    try {
+      await Auth.updatePassword(newPass);
+      if (statusEl) {
+        statusEl.textContent = 'Password updated. Opening your portal…';
+        statusEl.classList.remove('hidden');
+      }
+      const activeSession = await Auth.getSession();
+      hideRecoveryForm();
+      if (activeSession) {
+        _bootedUserId = activeSession.user.id;
+        if (window.Api?.setScope) Api.setScope(activeSession.user.id);
+        await bootApp(activeSession);
+      } else {
+        UI.showScreen('auth');
+      }
+    } catch (err) {
+      if (errEl) {
+        errEl.textContent = err?.message || 'Could not update your password. Request a new reset link and try again.';
+        errEl.classList.remove('hidden');
+      }
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Update Password';
+      }
+    }
+  });
+
+  document.getElementById('recovery-cancel-btn')?.addEventListener('click', () => {
+    hideRecoveryForm();
+    UI.showScreen('auth');
   });
 
   // ---- Google OAuth Sign-in Handler ----
@@ -530,6 +705,13 @@
 
   // ---- Auth State Observer ----
   Auth.onAuthChange(async (event, session) => {
+    if (event === 'PASSWORD_RECOVERY') {
+      showRecoveryForm();
+      return;
+    }
+    if (_inPasswordRecovery) {
+      return;
+    }
     if (session) {
       // Ignore background token refresh or window refocus events if already booted
       if (_bootedUserId === session.user.id) {
@@ -632,7 +814,7 @@
         Income.bindForm();
     }
     if (view === 'units')       Units.load();
-    if (view === 'enrollment')  EnrollmentSection.load();
+    if (view === 'enrollment')  Promise.resolve(EnrollmentSection.load()).catch(err => console.error('Enrollment load error:', err));
     if (view === 'cv')          { if (typeof CvBuilder !== 'undefined') CvBuilder.loadData(); }
     if (view === 'admin')        Admin.init();
   }
@@ -773,6 +955,7 @@
   document.addEventListener('click', e => {
     const navEl = e.target.closest('[data-nav]');
     if (navEl && navEl.dataset.nav) {
+      if (navEl.classList.contains('is-unavailable') || navEl.getAttribute('aria-disabled') === 'true') return;
       // Don't intercept if clicking an actual anchor with an href to another page
       if (navEl.tagName === 'A' && navEl.getAttribute('href') && !navEl.getAttribute('href').startsWith('#')) return;
       e.preventDefault();

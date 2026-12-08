@@ -103,21 +103,23 @@ async function initReports() {
   } catch (err) {
     console.error('Reports load failed:', err);
     const isSessionErr = String(err?.message || '').includes('session');
-    container.innerHTML = `
-      <div class="empty-state">
-        <iconify-icon icon="solar:danger-triangle-linear" style="font-size:48px; color:var(--col-danger); margin-bottom:1rem"></iconify-icon>
-        <p style="font-size:1.1rem;font-weight:600;margin-bottom:0.5rem;">${isSessionErr ? 'Session Expired' : 'Failed to Load Reports'}</p>
-        <p style="color:var(--col-text-muted);margin-bottom:1.5rem;max-width:300px;margin-left:auto;margin-right:auto;">
-          ${UI.esc(err?.message || 'Check your connection and try again.')}
-        </p>
-        ${isSessionErr 
-          ? `<button type="button" class="btn btn-primary" data-reports-action="signin">Sign In Again</button>` 
-          : `<button type="button" class="btn btn-ghost" data-reports-action="retry">Retry</button>`}
-      </div>`;
-    // Listeners instead of inline onclick (blocked by the server CSP, script-src-attr 'none')
-    container.querySelector('[data-reports-action="signin"]')?.addEventListener('click', () => Auth.logout());
-    container.querySelector('[data-reports-action="retry"]')?.addEventListener('click', () => initReports());
-}
+    if (isSessionErr) {
+      UI.dataState(container, {
+        state: 'error',
+        title: 'Session Expired',
+        message: err?.message || 'Please sign in again to view reports.',
+        retry: () => Auth.logout(),
+        retryLabel: 'Sign In Again'
+      });
+    } else {
+      UI.dataState(container, {
+        state: 'error',
+        title: 'Failed to Load Reports',
+        message: err?.message || 'Check your connection and try again.',
+        retry: () => initReports()
+      });
+    }
+  }
 }
 
 function fmt(n) {

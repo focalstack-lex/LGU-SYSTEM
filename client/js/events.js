@@ -49,7 +49,12 @@ const Events = (() => {
       applyFilters(); // Apply current search/sort to newly loaded data
     } catch (err) {
       if (!allEvents.length) {
-        UI.setEmpty('events-grid', 'solar:danger-triangle-linear', 'Failed to load events.');
+        UI.dataState('events-grid', {
+          state: 'error',
+          title: 'Could not load events',
+          message: err?.message || 'Check your connection and try again.',
+          retry: () => load()
+        });
       }
     }
   }

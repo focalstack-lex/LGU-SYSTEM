@@ -205,6 +205,82 @@ const UI = (() => {
     }
   }
 
+  function dataState(container, options = {}) {
+    const el = typeof container === 'string' ? document.getElementById(container) : container;
+    if (!el) return null;
+
+    const {
+      state = 'empty',
+      title = '',
+      message = '',
+      retry = null,
+      retryLabel = 'Retry',
+      icon = '',
+      compact = false
+    } = options;
+
+    if (state === 'loading') {
+      el.setAttribute('aria-busy', 'true');
+      const label = message || title || 'Loading…';
+      el.innerHTML = `
+        <div class="data-state data-state--loading${compact ? ' data-state--compact' : ''}" role="status" aria-live="polite">
+          <div class="skeleton-stack" aria-hidden="true">
+            <div class="skeleton skeleton-title"></div>
+            <div class="skeleton skeleton-line"></div>
+            <div class="skeleton skeleton-line short"></div>
+          </div>
+          <p class="data-state-message">${esc(label)}</p>
+        </div>`;
+      return el;
+    }
+
+    el.removeAttribute('aria-busy');
+
+    const defaultIcon = state === 'error'
+      ? 'solar:danger-triangle-linear'
+      : 'solar:box-minimalistic-linear';
+    const rawIcon = icon || defaultIcon;
+    const iconAttr = rawIcon.includes(':') ? rawIcon : `solar:${rawIcon}-linear`;
+    const roleAttr = state === 'error' ? ' role="alert"' : ' role="status"';
+    const safeTitle = title ? `<p class="data-state-title">${esc(title)}</p>` : '';
+    const safeMessage = message ? `<p class="data-state-message">${esc(message)}</p>` : '';
+    const retryHtml = typeof retry === 'function'
+      ? `<div class="data-state-action"><button type="button" class="btn btn-ghost data-state-retry">${esc(retryLabel)}</button></div>`
+      : '';
+
+    el.innerHTML = `
+      <div class="data-state data-state--${esc(state)}${compact ? ' data-state--compact' : ''}"${roleAttr}>
+        <span class="data-state-icon" aria-hidden="true"><iconify-icon icon="${esc(iconAttr)}"></iconify-icon></span>
+        ${safeTitle}
+        ${safeMessage}
+        ${retryHtml}
+      </div>`;
+
+    if (typeof retry === 'function') {
+      const btn = el.querySelector('.data-state-retry');
+      if (btn) {
+        btn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          if (btn.disabled) return;
+          btn.disabled = true;
+          btn.textContent = 'Retrying…';
+          el.setAttribute('aria-busy', 'true');
+          try {
+            await retry();
+          } finally {
+            if (btn.isConnected) {
+              btn.disabled = false;
+              btn.textContent = retryLabel;
+              el.removeAttribute('aria-busy');
+            }
+          }
+        });
+      }
+    }
+
+    return el;
+  }
+
   // Auto-hiding floating bottom navigation on scroll (Facebook / iOS approach)
   let _autoHideNavBound = false;
   function initAutoHideBottomNav() {
@@ -538,7 +614,7 @@ const UI = (() => {
     document.body.classList.remove('modal-open');
   }
 
-  return { VIEW_GROUPS, groupOf, showView, showScreen, setSplashView, toast, currency, dateStr, esc, capitalize, renderStatusBadge, setAdminVisibility, setOfficerVisibility, setLoading, setEmpty, syncThemeColor, initAutoHideBottomNav, moveNavIndicator, initNavIndicators, lockScrollbar, unlockScrollbar, trapDialog, confirmDialog };
+  return { VIEW_GROUPS, groupOf, showView, showScreen, setSplashView, toast, currency, dateStr, esc, capitalize, renderStatusBadge, setAdminVisibility, setOfficerVisibility, setLoading, setEmpty, dataState, syncThemeColor, initAutoHideBottomNav, moveNavIndicator, initNavIndicators, lockScrollbar, unlockScrollbar, trapDialog, confirmDialog };
 })();
 
 // Module build (Vite): the page scripts are ES modules, so this namespace is

@@ -18,6 +18,7 @@ const PAGES = [
   { name: 'student', url: '/', views: ['dashboard', 'events', 'transactions', 'income', 'reports', 'units', 'enrollment', 'admin'] },
   { name: 'officer', url: '/officer.html', views: null },
   { name: 'feedback', url: '/feedback/', views: [], noSession: true },
+  { name: 'transparency', url: '/transparency', views: [] },
 ];
 
 // Runs in the page: returns failing text elements in the current viewport
