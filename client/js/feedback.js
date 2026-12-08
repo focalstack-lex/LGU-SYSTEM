@@ -39,12 +39,45 @@
     }
   }
 
+  const VALID_PROGRAMS = ['BSCoE', 'BSCE', 'BSECE'];
+
+  async function prefillFromProfile(session) {
+    const userId = session?.user?.id;
+    if (!userId) return;
+    try {
+      const { data: profile } = await client
+        .from('profiles')
+        .select('course, year_level')
+        .eq('id', userId)
+        .maybeSingle();
+      if (!profile) return;
+
+      const progSelect = $('fb-program');
+      if (progSelect && !progSelect.value && profile.course) {
+        const normalized = String(profile.course).trim().toUpperCase();
+        const match = VALID_PROGRAMS.find((p) => p.toUpperCase() === normalized);
+        if (match) progSelect.value = match;
+      }
+
+      const yearSelect = $('fb-year');
+      if (yearSelect && !yearSelect.value && profile.year_level != null) {
+        const yearNum = Number(profile.year_level);
+        if (yearNum >= 1 && yearNum <= 5) {
+          yearSelect.value = String(yearNum);
+        }
+      }
+    } catch {
+      // Optional prefill: leave fields selectable even if profile fetch fails.
+    }
+  }
+
   function showForm() {
     loginView.classList.add('hidden');
     doneView.classList.add('hidden');
     formWrap.classList.remove('hidden');
     client.auth.getSession().then(({ data: { session } }) => {
       $('fb-who').textContent = session?.user?.email || 'student account';
+      if (session) prefillFromProfile(session);
     });
   }
 

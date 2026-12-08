@@ -185,6 +185,7 @@ app.get(["/feedback/view", "/feedback/view/"], (req, res) => res.sendFile(path.j
 app.get(["/faculty", "/faculty/"],           (req, res) => res.sendFile(path.join(clientDir, "faculty.html")));
 app.get(["/cv-builder", "/cv-builder/"],     (req, res) => res.sendFile(path.join(clientDir, "cv-builder.html")));
 app.get(["/cv-verify", "/cv-verify/"],       (req, res) => res.sendFile(path.join(clientDir, "cv-verify.html")));
+app.get(["/transparency", "/transparency/"], (req, res) => res.sendFile(path.join(clientDir, "transparency.html")));
 
 // =============================================
 // Public Routes

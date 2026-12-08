@@ -14,6 +14,8 @@ const GrizzAI = (() => {
   let activeTab = 'academic';
   let isInitialized = false;
   let isActionPending = false;
+  let checklistsLoaded = false;
+  let myUnitsLoaded = false;
 
   const PROGRAM_NAMES = {
     BSCoE: 'BS Computer Engineering',
@@ -329,18 +331,52 @@ const GrizzAI = (() => {
     try {
       profile = await Auth.getProfile().catch(() => null);
       const prog = profile?.course || 'BSCoE';
-      const [checklistRes, unitsRes] = await Promise.all([
-        Api.units.checklists(prog).catch(() => ({ subjects: [], requirements: [] })),
-        Api.units.my().catch(() => []),
+      const [checklistOutcome, unitsOutcome] = await Promise.allSettled([
+        Api.units.checklists(prog),
+        Api.units.my(),
       ]);
-      subjects = checklistRes.subjects || [];
-      requirements = checklistRes.requirements || [];
-      prereqRows = checklistRes.prerequisites || [];
-      myUnits = unitsRes || [];
+
+      if (checklistOutcome.status === 'fulfilled' && checklistOutcome.value) {
+        const checklistRes = checklistOutcome.value;
+        subjects = checklistRes.subjects || [];
+        requirements = checklistRes.requirements || [];
+        prereqRows = checklistRes.prerequisites || [];
+        checklistsLoaded = true;
+      } else {
+        subjects = [];
+        requirements = [];
+        prereqRows = [];
+        checklistsLoaded = false;
+      }
+
+      if (unitsOutcome.status === 'fulfilled' && Array.isArray(unitsOutcome.value)) {
+        myUnits = unitsOutcome.value;
+        myUnitsLoaded = true;
+      } else {
+        myUnits = [];
+        myUnitsLoaded = false;
+      }
+
       updateInitialGreeting();
     } catch (err) {
+      checklistsLoaded = false;
+      myUnitsLoaded = false;
       console.warn('Grizz data preload notice:', err);
     }
+  }
+
+  function appendAcademicUnavailable(heading, retryAction, retryLabel) {
+    appendBotMessage(
+      heading,
+      `
+        <div class="ursa-alert-box" role="alert">
+          <strong>I couldn't verify your academic data.</strong>
+          <p style="margin:0.35rem 0 0;">Curriculum or unit records could not be loaded right now, so totals and recommendations are paused until your record can be verified.</p>
+        </div>
+        <p class="ursa-note-text">Try again in a moment, or check the Academic Progress tab once your connection is restored.</p>
+      `,
+      retryAction ? [{ action: retryAction, label: retryLabel || 'Try again', icon: 'solar:refresh-linear' }] : []
+    );
   }
 
   // ---- Render Dashboard Embedded Widget ----
@@ -818,6 +854,11 @@ const GrizzAI = (() => {
   // resolution, term-scoped candidates (target slot + backlog), prereq/co-req
   // gates, and the 5-subject / 24-unit load cap.
   async function handleNextSemRecommendations() {
+    if (!checklistsLoaded || !myUnitsLoaded) {
+      appendAcademicUnavailable('Curriculum Recommendations', 'next-sem', 'Try Recommendations Again');
+      return;
+    }
+
     const plan = window.GrizzRecommend.buildRecommendations({
       subjects,
       prereqRows,
@@ -1020,6 +1061,11 @@ const GrizzAI = (() => {
 
   // 2. Ask About Current Subjects
   function handleCurrentSubjects() {
+    if (!myUnitsLoaded) {
+      appendAcademicUnavailable('Current Subjects', 'current-subjects', 'Try Current Subjects Again');
+      return;
+    }
+
     const enrolled = myUnits.filter(u => u.status === 'enrolled');
 
     if (enrolled.length === 0) {
@@ -1079,6 +1125,11 @@ const GrizzAI = (() => {
 
   // 3. Academic Progress & Units
   function handleAcademicProgress() {
+    if (!checklistsLoaded || !myUnitsLoaded) {
+      appendAcademicUnavailable('Academic Progress Summary', 'academic-progress', 'Try Progress Check Again');
+      return;
+    }
+
     const prog = profile?.course || 'BSCoE';
     const progTitle = PROGRAM_NAMES[prog] || prog;
 
@@ -1145,6 +1196,11 @@ const GrizzAI = (() => {
 
   // 4. Prerequisite Checker
   function handleCheckPrerequisites() {
+    if (!checklistsLoaded) {
+      appendAcademicUnavailable('Curriculum Prerequisites', 'check-prereq', 'Try Prerequisites Again');
+      return;
+    }
+
     const prog = profile?.course || 'BSCoE';
     const withPrereqs = subjects.filter(s => s.prerequisites && s.prerequisites !== 'None' && s.prerequisites !== '-');
     const sample = withPrereqs.slice(0, 5);

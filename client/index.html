@@ -78,7 +78,10 @@
             </div>
           </div>
           <div class="form-group">
-            <label for="login-password">Password</label>
+            <div class="auth-password-row">
+              <label for="login-password">Password</label>
+              <button type="button" class="auth-forgot-link" id="forgot-password-btn">Forgot password?</button>
+            </div>
             <div class="input-icon-wrap">
               <input type="password" id="login-password" name="password" autocomplete="current-password" aria-describedby="login-password-notice login-error" />
             </div>
@@ -88,8 +91,37 @@
             </p>
           </div>
           <div class="auth-error hidden" id="login-error" role="alert"></div>
+          <div class="auth-status hidden" id="login-status" role="status"></div>
           <button class="btn btn-primary btn-full" id="login-btn" type="submit">
             <span>Sign In</span>
+          </button>
+        </form>
+
+        <!-- Password Recovery Form (shown on Supabase PASSWORD_RECOVERY event) -->
+        <form id="recovery-form" class="auth-form hidden" novalidate>
+          <div class="auth-form-header">
+            <h2>Set a new password</h2>
+            <p>Choose a new password for your portal account.</p>
+          </div>
+          <div class="form-group">
+            <label for="recovery-new-password">New Password</label>
+            <div class="input-icon-wrap">
+              <input type="password" id="recovery-new-password" name="new-password" autocomplete="new-password" minlength="6" aria-describedby="recovery-error" placeholder="At least 6 characters" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="recovery-confirm-password">Confirm New Password</label>
+            <div class="input-icon-wrap">
+              <input type="password" id="recovery-confirm-password" name="confirm-password" autocomplete="new-password" minlength="6" aria-describedby="recovery-error" placeholder="Re-enter your new password" />
+            </div>
+          </div>
+          <div class="auth-error hidden" id="recovery-error" role="alert"></div>
+          <div class="auth-status hidden" id="recovery-status" role="status"></div>
+          <button class="btn btn-primary btn-full" id="recovery-submit-btn" type="submit">
+            <span>Update Password</span>
+          </button>
+          <button class="btn btn-ghost btn-full auth-recovery-back" id="recovery-cancel-btn" type="button">
+            <span>Back to Sign In</span>
           </button>
         </form>
       </div>
@@ -272,32 +304,32 @@
         </div>
       </div>
 
-      <nav class="sidebar-nav">
-        <a href="#" class="nav-item active" data-view="dashboard" id="nav-dashboard">
+      <nav class="sidebar-nav" aria-label="Primary navigation">
+        <a href="#" class="nav-item active" data-view="dashboard" id="nav-dashboard" aria-label="Dashboard" title="Dashboard">
           <span class="nav-icon"><iconify-icon icon="solar:widget-2-linear"></iconify-icon></span><span>Dashboard</span>
         </a>
-        <a href="#" class="nav-item" data-view="transactions" data-group="money" id="nav-money">
+        <a href="#" class="nav-item" data-view="transactions" data-group="money" id="nav-money" aria-label="Money" title="Money">
           <span class="nav-icon"><iconify-icon icon="solar:wallet-money-linear"></iconify-icon></span><span>Money</span>
         </a>
-        <a href="#" class="nav-item" data-view="events" id="nav-events">
+        <a href="#" class="nav-item" data-view="events" id="nav-events" aria-label="Events" title="Events">
           <span class="nav-icon"><iconify-icon icon="solar:calendar-date-linear"></iconify-icon></span><span>Events</span>
         </a>
-        <a href="#" class="nav-item" data-view="announcements" data-group="updates" id="nav-updates">
+        <a href="#" class="nav-item" data-view="announcements" data-group="updates" id="nav-updates" aria-label="Updates" title="Updates">
           <span class="nav-icon"><iconify-icon icon="solar:bell-linear"></iconify-icon></span><span>Updates</span>
         </a>
-        <a href="#" class="nav-item" data-view="units" data-group="academics" id="nav-academics">
+        <a href="#" class="nav-item" data-view="units" data-group="academics" id="nav-academics" aria-label="Academics" title="Academics">
           <span class="nav-icon"><iconify-icon icon="solar:diploma-verified-linear"></iconify-icon></span><span>Academics</span>
         </a>
-        <a href="/officer.html" class="nav-item officer-only hidden" id="nav-executive-portal">
+        <a href="/officer.html" class="nav-item officer-only hidden" id="nav-executive-portal" aria-label="Executive Portal" title="Executive Portal">
           <span class="nav-icon"><iconify-icon icon="solar:shield-user-linear"></iconify-icon></span><span>Executive Portal</span>
         </a>
-        <a href="#" class="nav-item admin-only hidden" data-view="admin" id="nav-admin">
+        <a href="#" class="nav-item admin-only hidden" data-view="admin" id="nav-admin" aria-label="Admin" title="Admin">
           <span class="nav-icon"><iconify-icon icon="solar:shield-check-linear"></iconify-icon></span><span>Admin</span>
         </a>
       </nav>
 
       <div class="sidebar-footer">
-        <div class="user-pill" id="user-pill" role="button" tabindex="0" title="Account Profile & Settings">
+        <div class="user-pill" id="user-pill" role="button" tabindex="0" title="Account Profile & Settings" aria-label="Account Profile & Settings">
           <div class="user-avatar" id="user-avatar">?</div>
           <div class="user-info">
             <span class="user-name" id="user-name">Loading...</span>
@@ -305,6 +337,7 @@
           </div>
         </div>
         <div class="sidebar-actions">
+          <a href="/transparency" class="btn-icon" id="sidebar-transparency-link" title="Financial Transparency" aria-label="Open COE Financial Transparency"><iconify-icon icon="solar:document-text-linear"></iconify-icon></a>
           <a href="/feedback/" class="btn-icon" id="sidebar-feedback-link" title="Send feedback" aria-label="Send feedback to the council"><iconify-icon icon="solar:pen-new-square-linear"></iconify-icon></a>
           <button type="button" class="btn-icon" id="theme-toggle-btn" title="Toggle Theme" aria-label="Toggle Theme">
             <iconify-icon icon="solar:sun-linear" id="theme-icon"></iconify-icon>
@@ -341,7 +374,7 @@
               </div>
             </div>
             <div class="stat-body stat-hero-body">
-              <h3 class="stat-value stat-value-hero" id="stat-balance">₱0.00</h3>
+              <h3 class="stat-value stat-value-hero" id="stat-balance">Loading…</h3>
             </div>
             <div class="stat-popover" id="pop-balance"></div>
           </div>
@@ -354,7 +387,7 @@
                 <div class="stat-label-row">
                   <p class="stat-label">Total Income</p>
                 </div>
-                <h3 class="stat-value" id="stat-income">₱0.00</h3>
+                <h3 class="stat-value" id="stat-income">Loading…</h3>
                 <p class="stat-sublabel" id="stat-income-month"></p>
               </div>
               <div class="stat-popover" id="pop-income"></div>
@@ -366,7 +399,7 @@
                 <div class="stat-label-row">
                   <p class="stat-label">Total Expenses</p>
                 </div>
-                <h3 class="stat-value" id="stat-expense">₱0.00</h3>
+                <h3 class="stat-value" id="stat-expense">Loading…</h3>
                 <p class="stat-sublabel" id="stat-expense-month"></p>
               </div>
               <div class="stat-popover" id="pop-expense"></div>
@@ -384,6 +417,7 @@
               </div>
             </div>
           </div>
+          <div id="dashboard-stats-state" class="stats-state-slot"></div>
         </div>
 
         <div class="dashboard-grid">
@@ -551,7 +585,7 @@
           </div>
           <div>
             <h2>Total Income Tracker</h2>
-            <p class="view-sub">Track all external injections into the General Fund</p>
+            <p class="view-sub">Donations, collections, and other income added to the General Fund.</p>
           </div>
         </div>
 
@@ -559,7 +593,8 @@
           <!-- Left: Income Table -->
           <div class="dashboard-card" style="grid-column: span 2;">
             <h3>Income Sources</h3>
-            <div class="table-wrapper" style="margin-top: 1rem;">
+            <div id="income-state" class="income-state-slot"></div>
+            <div class="table-wrapper" id="income-table-wrapper" style="margin-top: 1rem;">
               <table class="data-table">
                 <thead>
                   <tr>
@@ -1316,6 +1351,16 @@
             </div>
             <iconify-icon icon="solar:alt-arrow-right-linear" class="mobile-sheet-row-chevron"></iconify-icon>
           </button>
+          <a href="/transparency" class="mobile-sheet-row" id="bottom-nav-transparency">
+            <div class="mobile-sheet-row-icon mobile-sheet-row-icon--muted">
+              <iconify-icon icon="solar:document-text-linear"></iconify-icon>
+            </div>
+            <div class="mobile-sheet-row-content">
+              <span class="mobile-sheet-row-title">Financial Transparency</span>
+              <span class="mobile-sheet-row-desc">COE council fund summary and event budgets</span>
+            </div>
+            <iconify-icon icon="solar:alt-arrow-right-linear" class="mobile-sheet-row-chevron"></iconify-icon>
+          </a>
           <a href="/feedback/" class="mobile-sheet-row" id="bottom-nav-feedback">
             <div class="mobile-sheet-row-icon mobile-sheet-row-icon--muted">
               <iconify-icon icon="solar:pen-new-square-linear"></iconify-icon>

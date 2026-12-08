@@ -5,6 +5,9 @@
 const Dashboard = (() => {
 
   let realtimeChannel = null;
+  let _popoversBound = false;
+  let _txListenerBound = false;
+  let _nextEventFailed = false;
 
   async function load() {
     await Promise.all([loadStats(), loadNextEvent(), loadRecentTransactions(), loadAnnouncements()]);
@@ -13,15 +16,34 @@ const Dashboard = (() => {
     bindViewAll();
 
     // Listen for local updates (e.g. from Income tab)
-    document.addEventListener('transaction-updated', () => {
-      loadStats();
-      loadRecentTransactions();
+    if (!_txListenerBound) {
+      _txListenerBound = true;
+      document.addEventListener('transaction-updated', () => {
+        loadStats();
+        loadRecentTransactions();
+      });
+    }
+  }
+
+  function setFinancialCardsUnavailable(unavailable) {
+    document.querySelectorAll('.stat-balance, .stat-income, .stat-expense').forEach(card => {
+      card.classList.toggle('is-unavailable', unavailable);
+      card.classList.remove('hover-active');
+      if (unavailable) {
+        card.setAttribute('aria-disabled', 'true');
+        card.setAttribute('tabindex', '-1');
+      } else {
+        card.removeAttribute('aria-disabled');
+        card.setAttribute('tabindex', '0');
+      }
     });
   }
 
   function bindPopovers() {
+    if (_popoversBound) return;
     const cards = Array.from(document.querySelectorAll('.stat-card'));
     if (!cards.length) return;
+    _popoversBound = true;
 
     let activeCard = null;
     let longPressTimer = null;
@@ -49,7 +71,7 @@ const Dashboard = (() => {
     }
 
     function showCard(card) {
-      if (!card) return;
+      if (!card || card.classList.contains('is-unavailable')) return;
       if (activeCard && activeCard !== card) {
         activeCard.classList.remove('hover-active');
       }
@@ -136,6 +158,11 @@ const Dashboard = (() => {
 
       // Tap / Click Handler
       card.addEventListener('click', (e) => {
+        if (card.classList.contains('is-unavailable')) {
+          e.stopPropagation();
+          e.preventDefault();
+          return;
+        }
         const actionLink = e.target.closest('.stat-pop-action');
         if (actionLink) {
           e.stopPropagation();
@@ -191,8 +218,11 @@ const Dashboard = (() => {
   }
 
   async function loadStats() {
+    const statsStateEl = document.getElementById('dashboard-stats-state');
     try {
       const summary = await Api.reports.summary();
+      setFinancialCardsUnavailable(false);
+      if (statsStateEl) statsStateEl.innerHTML = '';
       document.getElementById('stat-income').textContent    = UI.currency(summary.totalIncome);
       document.getElementById('stat-expense').textContent   = UI.currency(summary.totalExpense);
       document.getElementById('stat-balance').textContent   = UI.currency(summary.remainingBalance);
@@ -228,6 +258,30 @@ const Dashboard = (() => {
 
     } catch (err) {
       console.error('Stats load error:', err);
+      setFinancialCardsUnavailable(true);
+      const balanceEl = document.getElementById('stat-balance');
+      const incomeEl = document.getElementById('stat-income');
+      const expenseEl = document.getElementById('stat-expense');
+      const incomeMonthEl = document.getElementById('stat-income-month');
+      const expenseMonthEl = document.getElementById('stat-expense-month');
+      if (balanceEl) balanceEl.textContent = 'Data unavailable';
+      if (incomeEl) incomeEl.textContent = 'Data unavailable';
+      if (expenseEl) expenseEl.textContent = 'Data unavailable';
+      if (incomeMonthEl) incomeMonthEl.textContent = '';
+      if (expenseMonthEl) expenseMonthEl.textContent = '';
+      ['pop-balance', 'pop-income', 'pop-expense'].forEach(id => {
+        const pop = document.getElementById(id);
+        if (pop) pop.innerHTML = '';
+      });
+      if (statsStateEl) {
+        UI.dataState(statsStateEl, {
+          state: 'error',
+          compact: true,
+          title: 'Financial summary unavailable',
+          message: err?.message || 'Could not load Student Council fund totals. Check your connection and try again.',
+          retry: () => _nextEventFailed ? Promise.all([loadStats(), loadNextEvent()]) : loadStats()
+        });
+      }
     }
   }
 
@@ -255,9 +309,17 @@ const Dashboard = (() => {
   async function loadNextEvent() {
     const nameEl = document.getElementById('stat-next-event');
     const dateEl = document.getElementById('stat-next-event-date');
+    const card = nameEl?.closest('.stat-event');
     if (!nameEl || !dateEl) return;
     try {
       const events = await Api.events.list();
+      _nextEventFailed = false;
+      if (card) {
+        card.classList.remove('is-unavailable');
+        card.removeAttribute('aria-disabled');
+        card.setAttribute('tabindex', '0');
+        card.querySelector('.stat-retry-btn')?.remove();
+      }
       const today = new Date().toISOString().slice(0, 10);
       const next = (events || [])
         .filter(ev => ev.event_date && ev.event_date >= today && ev.status !== 'archived')
@@ -272,8 +334,36 @@ const Dashboard = (() => {
       }
     } catch (err) {
       console.error('Next event load error:', err);
-      nameEl.textContent = 'Nothing scheduled';
-      dateEl.textContent = 'See all events';
+      _nextEventFailed = true;
+      nameEl.textContent = 'Data unavailable';
+      dateEl.textContent = 'Could not load upcoming events.';
+      if (card) {
+        card.classList.add('is-unavailable');
+        card.setAttribute('aria-disabled', 'true');
+        card.setAttribute('tabindex', '-1');
+        const body = card.querySelector('.stat-body');
+        if (body && !body.querySelector('.stat-retry-btn')) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn btn-ghost stat-retry-btn';
+          btn.textContent = 'Retry';
+          btn.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            if (btn.disabled) return;
+            btn.disabled = true;
+            btn.textContent = 'Retrying…';
+            try {
+              await loadNextEvent();
+            } finally {
+              if (btn.isConnected) {
+                btn.disabled = false;
+                btn.textContent = 'Retry';
+              }
+            }
+          });
+          body.appendChild(btn);
+        }
+      }
     }
   }
 
@@ -303,7 +393,13 @@ const Dashboard = (() => {
       `).join('');
     } catch (err) {
       console.error('Recent transactions load failed:', err);
-      container.innerHTML = `<div class="loading-state" role="alert"><iconify-icon icon="solar:danger-triangle-linear" aria-hidden="true"></iconify-icon> Could not load recent transactions. Check your connection, then refresh.</div>`;
+      UI.dataState(container, {
+        state: 'error',
+        compact: true,
+        title: 'Could not load recent transactions',
+        message: err?.message || 'Check your connection and try again.',
+        retry: () => loadRecentTransactions()
+      });
     }
   }
 
@@ -360,7 +456,13 @@ const Dashboard = (() => {
       });
     } catch (err) {
       console.error('Announcements load failed:', err);
-      container.innerHTML = `<div class="loading-state" role="alert"><iconify-icon icon="solar:danger-triangle-linear" aria-hidden="true"></iconify-icon> Could not load announcements. Check your connection, then refresh.</div>`;
+      UI.dataState(container, {
+        state: 'error',
+        compact: true,
+        title: 'Could not load announcements',
+        message: err?.message || 'Check your connection and try again.',
+        retry: () => loadAnnouncements()
+      });
     }
   }
 

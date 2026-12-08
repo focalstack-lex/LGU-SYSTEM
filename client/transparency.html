@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Financial Transparency · College of Engineering</title>
+  <meta name="description" content="Financial transparency summary for College of Engineering students and officers: council funds, event budgets, expenses, and remaining balances." />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#141416" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Public+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="icon" href="assets/coe-logo.png" />
+
+  <!-- Iconify Icon Engine (classic scripts, unbundled) -->
+  <script src="/vendor/iconify-icon.min.js"></script>
+  <script src="/vendor/icons-bundle.js?v=2"></script>
+
+  <!-- Global Tokens & Extension Styles -->
+  <link rel="stylesheet" href="styles/main.css" />
+  <link rel="stylesheet" href="styles/extension-shell.css" />
+  <link rel="stylesheet" href="styles/transparency.css" />
+
+  <!-- Supabase (vendored classic script, required by config.js) -->
+  <script src="vendor/supabase.min.js"></script>
+
+  <!-- Instant Theme Initialization (classic script before paint) -->
+  <script src="js/init-theme.js?v=1.1"></script>
+</head>
+<body class="ext-body pt-body">
+
+  <div id="ext-header-mount"></div>
+
+  <main class="ext-main" id="main-content" tabindex="-1">
+    <section class="pt-hero-intro">
+      <h1>COE Financial Transparency</h1>
+      <p class="pt-intro-sub">Read-only summary of College of Engineering Student Council (LGU) funds and event budget utilization for signed-in COE students and officers.</p>
+    </section>
+
+    <div id="pt-root"></div>
+  </main>
+
+  <footer class="ext-footer">
+    College of Engineering Student Council (LGU) · Financial Transparency Extension
+  </footer>
+
+  <script type="module" src="js/entry/transparency.js"></script>
+</body>
+</html>

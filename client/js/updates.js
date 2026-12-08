@@ -42,7 +42,12 @@ const Updates = (() => {
         </article>`).join('');
     } catch (err) {
       console.error('Announcements page load failed:', err);
-      container.innerHTML = `<div class="loading-state" role="alert"><iconify-icon icon="solar:danger-triangle-linear" aria-hidden="true"></iconify-icon> Could not load announcements. Check your connection, then refresh.</div>`;
+      UI.dataState(container, {
+        state: 'error',
+        title: 'Could not load announcements',
+        message: err?.message || 'Check your connection and try again.',
+        retry: () => loadAnnouncements()
+      });
     }
   }
 
@@ -83,7 +88,12 @@ const Updates = (() => {
       }
     } catch (err) {
       console.error('Notifications page load failed:', err);
-      container.innerHTML = `<div class="loading-state" role="alert"><iconify-icon icon="solar:danger-triangle-linear" aria-hidden="true"></iconify-icon> Could not load notifications. Check your connection, then refresh.</div>`;
+      UI.dataState(container, {
+        state: 'error',
+        title: 'Could not load notifications',
+        message: err?.message || 'Check your connection and try again.',
+        retry: () => loadNotifications()
+      });
     }
   }
 

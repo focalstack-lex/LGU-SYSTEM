@@ -37,6 +37,51 @@ const EnrollmentSection = (() => {
       <p>This feature is still in a controlled pilot. It will open for your account soon, and you'll be notified once it's live.</p>`;
   }
 
+  const LOAD_TIMEOUT_MS = 12000;
+
+  function withTimeout(promise, ms) {
+    let timer = null;
+    const timeout = new Promise((_, reject) => {
+      timer = setTimeout(() => {
+        reject(new Error('Loading enrollment data timed out. Please check your connection and try again.'));
+      }, ms);
+    });
+    return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+  }
+
+  function renderLoadError(err) {
+    const reason = err?.message || 'Check your connection and try again.';
+    const trackEl = document.getElementById('enrollment-journey-track');
+    const actionEl = document.getElementById('enrollment-action-area');
+    const termLine = document.getElementById('enrollment-term-line');
+    const lockedNote = document.getElementById('enrollment-locked-note');
+    if (trackEl) trackEl.innerHTML = '';
+    if (actionEl) actionEl.innerHTML = '';
+    if (termLine) termLine.textContent = '';
+    if (lockedNote) lockedNote.classList.add('hidden');
+
+    UI.dataState('enrollment-status-body', {
+      state: 'error',
+      compact: true,
+      title: 'Enrollment status unavailable',
+      message: 'Could not verify your current enrollment status.',
+      retry: () => load()
+    });
+    UI.dataState('enrollment-items', {
+      state: 'error',
+      compact: true,
+      title: 'Proposed load unavailable',
+      message: 'Could not load your proposed subjects.',
+      retry: () => load()
+    });
+    UI.dataState('enrollment-eligible-list', {
+      state: 'error',
+      title: 'Could not load eligible courses',
+      message: reason,
+      retry: () => load()
+    });
+  }
+
   async function load() {
     const profile = await Auth.getProfile().catch(() => null);
     if (!window.isEnrollmentPilot?.(profile?.email)) {
@@ -59,37 +104,55 @@ const EnrollmentSection = (() => {
       ? `${now.getFullYear()}-${now.getFullYear() + 1}`
       : `${now.getFullYear() - 1}-${now.getFullYear()}`;
 
-    const [checklists, mine, myUnits] = await Promise.all([
-      Api.units.checklists(program),
-      Api.enrollment.my().catch(() => ({ submissions: [] })),
-      Api.units.my().catch(() => []),
-    ]);
-    // The eligibility window (one year below, retakes from any year) is
-    // applied per render by EJ.eligibleSubjects, so keep the whole checklist.
-    subjects = checklists.subjects || [];
-    records = Array.isArray(myUnits) ? myUnits : [];
-    yearLevel = year;
-    prereqRows = checklists.prerequisites || [];
-    const req = (checklists.requirements || []).find(r => r.program === program);
-    maxUnits = req && req.max_units_per_term != null ? Number(req.max_units_per_term) : null;
+    UI.dataState('enrollment-eligible-list', {
+      state: 'loading',
+      message: 'Loading eligible courses…'
+    });
 
-    const passes = (window.GrizzRecommend && window.GrizzRecommend.classifyPasses)
-      ? window.GrizzRecommend.classifyPasses(records)
-      : null;
-    passedCodes = passes ? passes.passedCodes : new Set();
-    enrolledCodes = passes ? passes.enrolledCodes : new Set();
+    try {
+      const [checklists, mine, myUnits] = await withTimeout(
+        Promise.all([
+          Api.units.checklists(program),
+          Api.enrollment.my(),
+          Api.units.my(),
+        ]),
+        LOAD_TIMEOUT_MS
+      );
 
-    const terms = mine.submissions || [];
-    current = terms.find(s => s.school_year === sy) || terms[0] || null;
-    if (!current) {
-      try { current = (await Api.enrollment.createTerm(sy, 1)).submission; } catch { current = null; }
+      // The eligibility window (one year below, retakes from any year) is
+      // applied per render by EJ.eligibleSubjects, so keep the whole checklist.
+      subjects = checklists?.subjects || [];
+      records = Array.isArray(myUnits) ? myUnits : [];
+      yearLevel = year;
+      prereqRows = checklists?.prerequisites || [];
+      const req = (checklists?.requirements || []).find(r => r.program === program);
+      maxUnits = req && req.max_units_per_term != null ? Number(req.max_units_per_term) : null;
+
+      const passes = (window.GrizzRecommend && window.GrizzRecommend.classifyPasses)
+        ? window.GrizzRecommend.classifyPasses(records)
+        : null;
+      passedCodes = passes ? passes.passedCodes : new Set();
+      enrolledCodes = passes ? passes.enrolledCodes : new Set();
+
+      const terms = mine?.submissions || [];
+      current = terms.find(s => s.school_year === sy) || terms[0] || null;
+      if (!current) {
+        try {
+          current = (await withTimeout(Api.enrollment.createTerm(sy, 1), LOAD_TIMEOUT_MS)).submission;
+        } catch {
+          current = null;
+        }
+      }
+      // A load belongs to one semester: start the picker on that semester.
+      if (current && current.semester) activeSemFilter = String(current.semester);
+
+      fillPicker();
+      renderAll();
+      subscribeRealtime();
+    } catch (err) {
+      console.error('Enrollment load failed:', err);
+      renderLoadError(err);
     }
-    // A load belongs to one semester: start the picker on that semester.
-    if (current && current.semester) activeSemFilter = String(current.semester);
-
-    fillPicker();
-    renderAll();
-    subscribeRealtime();
   }
 
   let realtimeChannel = null;

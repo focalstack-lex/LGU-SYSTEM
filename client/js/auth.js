@@ -208,6 +208,17 @@ const Auth = (() => {
     return data;
   }
 
+  async function requestPasswordReset(email) {
+    const redirectUrl = window.location.origin && window.location.origin !== 'null'
+      ? (window.location.origin + window.location.pathname)
+      : window.location.href.split('#')[0].split('?')[0];
+    const { data, error } = await client().auth.resetPasswordForEmail(email, {
+      redirectTo: redirectUrl
+    });
+    if (error) throw error;
+    return data;
+  }
+
   function onAuthChange(callback) {
     if (!window.supabaseClient?.auth) return;
     window.supabaseClient.auth.onAuthStateChange((event, session) => {
@@ -224,7 +235,7 @@ const Auth = (() => {
     });
   }
 
-  return { login, loginWithGoogle, register, logout, getSession, validateSession, getProfile, updateProfile, updatePassword, onAuthChange };
+  return { login, loginWithGoogle, register, logout, getSession, validateSession, getProfile, updateProfile, updatePassword, requestPasswordReset, onAuthChange };
 })();
 
 

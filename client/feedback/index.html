@@ -19,6 +19,7 @@
     <!-- Login gate -->
     <section id="fb-login" class="hidden">
       <header class="fb-head">
+        <a href="/" class="fb-back">&larr; Back to portal</a>
         <p class="fb-overline">College of Engineering · Student Council</p>
         <h1>Feedback</h1>
         <p class="fb-sub">Sign in with your student account to answer. Eight questions, about two minutes, straight to the officers.</p>
@@ -42,6 +43,7 @@
     <!-- Form -->
     <section id="fb-form-wrap" class="hidden">
       <header class="fb-head">
+        <a href="/" class="fb-back">&larr; Back to portal</a>
         <p class="fb-overline">College of Engineering · Student Council</p>
         <h1>Feedback</h1>
         <p class="fb-sub">Signed in as <span id="fb-who"></span>. Eight questions, about two minutes, straight to the officers.</p>
@@ -55,13 +57,13 @@
             <label class="fb-label" for="fb-program">Which program are you in? <em>optional</em></label>
           </div>
           <div class="fb-row">
-            <select id="fb-program" name="program">
+            <select id="fb-program" name="program" aria-label="Program">
               <option value="">Program…</option>
               <option value="BSCoE">BS Computer Engineering</option>
               <option value="BSCE">BS Civil Engineering</option>
               <option value="BSECE">BS Electronics Engineering</option>
             </select>
-            <select id="fb-year" name="year_level">
+            <select id="fb-year" name="year_level" aria-label="Year level">
               <option value="">Year…</option>
               <option value="1">1st</option>
               <option value="2">2nd</option>

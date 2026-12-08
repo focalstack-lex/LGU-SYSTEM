@@ -30,6 +30,16 @@ const Dropdowns = (() => {
     trigger.setAttribute('aria-haspopup', 'listbox');
     trigger.setAttribute('aria-expanded', 'false');
 
+    const accessibleName = (
+      select.getAttribute('aria-label') ||
+      select.labels?.[0]?.textContent ||
+      select.getAttribute('title') ||
+      ''
+    ).replace(/\s+/g, ' ').trim();
+    if (accessibleName) {
+      trigger.setAttribute('aria-label', accessibleName);
+    }
+
     const label = document.createElement('span');
     label.className = 'dd-label';
 
@@ -42,6 +52,9 @@ const Dropdowns = (() => {
     const menu = document.createElement('ul');
     menu.className = 'dd-menu';
     menu.setAttribute('role', 'listbox');
+    if (accessibleName) {
+      menu.setAttribute('aria-label', accessibleName);
+    }
 
     function buildMenu() {
       menu.innerHTML = '';

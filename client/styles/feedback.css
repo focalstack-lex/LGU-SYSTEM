@@ -39,6 +39,28 @@ body {
 
 /* ---------- Header ---------- */
 
+.fb-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--ink-2);
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 500;
+  margin-bottom: 1.25rem;
+  min-height: 36px;
+}
+
+.fb-back:hover {
+  color: var(--ink);
+}
+
+.fb-back:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
 .fb-overline {
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.7rem;

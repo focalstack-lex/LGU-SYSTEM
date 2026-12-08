@@ -1,0 +1,351 @@
+/* =============================================
+   transparency.css - Public Transparency Extension
+   Flat Dark Charcoal & Soft Coral design system.
+   Tokens only. No gradients, no hardcoded palette hexes.
+   ============================================= */
+
+.pt-hero-intro {
+  margin-bottom: 1.5rem;
+}
+
+.pt-hero-intro h1 {
+  margin: 0 0 0.4rem;
+  font-size: clamp(1.55rem, 3.2vw, 1.95rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.pt-intro-sub {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+  max-width: 66ch;
+  line-height: 1.55;
+}
+
+/* ---- Summary Metrics ---- */
+.pt-summary-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.pt-hero-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.35rem 1.5rem;
+}
+
+.pt-metric-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.55rem;
+}
+
+.pt-metric-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-md);
+  background: var(--surface-secondary);
+  color: var(--text-secondary);
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.pt-metric-icon--primary {
+  background: rgba(var(--primary-rgb), 0.12);
+  color: var(--primary);
+}
+
+.pt-metric-icon--success {
+  background: rgba(var(--success-rgb), 0.12);
+  color: var(--success);
+}
+
+.pt-metric-icon--error {
+  background: rgba(var(--error-rgb), 0.12);
+  color: var(--error);
+}
+
+.pt-metric-icon--info {
+  background: rgba(var(--info-rgb), 0.12);
+  color: var(--info);
+}
+
+.pt-metric-label {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.pt-hero-value {
+  margin: 0;
+  font-family: var(--font-proxima);
+  font-size: clamp(1.75rem, 4vw, 2.35rem);
+  font-weight: 800;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+  letter-spacing: -0.02em;
+}
+
+.pt-hero-meta {
+  margin: 0.45rem 0 0;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.pt-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.pt-metric-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.2rem 1.3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.pt-metric-value {
+  margin: 0;
+  font-family: var(--font-proxima);
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+  letter-spacing: -0.015em;
+}
+
+.pt-metric-sub {
+  margin: 0.2rem 0 0;
+  font-size: 0.8rem;
+  color: var(--text-tertiary);
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Events Section ---- */
+.pt-events-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.pt-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.pt-section-head h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.pt-filter-track {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  background: var(--surface-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.pt-filter-btn {
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.45rem 0.9rem;
+  min-height: 36px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background var(--transition), color var(--transition);
+}
+
+.pt-filter-btn:hover {
+  color: var(--text-primary);
+}
+
+.pt-filter-btn.active {
+  background: var(--primary-fill);
+  color: var(--accent-text-on);
+}
+
+.pt-events-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.pt-event-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.pt-event-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.pt-event-title {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.3;
+}
+
+.pt-event-meta {
+  margin: 0.25rem 0 0;
+  font-size: 0.8rem;
+  color: var(--text-tertiary);
+}
+
+.pt-event-desc {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.pt-event-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.pt-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-tertiary);
+}
+
+.pt-status-dot--ongoing { background: var(--success); }
+.pt-status-dot--upcoming { background: var(--info); }
+.pt-status-dot--completed { background: var(--text-tertiary); }
+.pt-status-dot--cancelled { background: var(--error); }
+
+.pt-event-numbers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--border);
+}
+
+.pt-num-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.pt-num-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+.pt-num-val {
+  font-family: var(--font-proxima);
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+.pt-num-val--expense { color: var(--error); }
+.pt-num-val--positive { color: var(--success); }
+.pt-num-val--deficit { color: var(--error); }
+
+/* Flat solid utilization bar */
+.pt-bar-track {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-secondary);
+  overflow: hidden;
+}
+
+.pt-bar-fill {
+  height: 100%;
+  background: var(--primary-fill);
+  border-radius: var(--radius-pill);
+}
+
+.pt-bar-fill--over {
+  background: var(--error);
+}
+
+/* ---- Responsive ---- */
+@media (max-width: 900px) {
+  .pt-metrics-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pt-events-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .pt-hero-card,
+  .pt-metric-card,
+  .pt-event-card {
+    padding: 1.05rem 1rem;
+  }
+
+  .pt-event-numbers {
+    grid-template-columns: 1fr;
+    gap: 0.55rem;
+  }
+
+  .pt-num-cell {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+}

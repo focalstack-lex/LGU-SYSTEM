@@ -682,7 +682,24 @@ const CvBuilder = (() => {
   }
 
   // ---------------- Actions ----------------
+  function setLoadErrorControls(disabled) {
+    ['cv-reset-btn', 'cv-print-btn'].forEach((id) => {
+      const btn = $(id);
+      if (!btn) return;
+      btn.disabled = disabled;
+      if (disabled) {
+        btn.setAttribute('aria-disabled', 'true');
+      } else {
+        btn.removeAttribute('aria-disabled');
+      }
+    });
+  }
+
   function exportPdf() {
+    if (loadFailed) {
+      showToast('Your saved CV failed to load. Try again before downloading.', 'error');
+      return;
+    }
     if (!hasContent()) {
       showToast('Add some details before downloading.', 'info');
       return;
@@ -699,6 +716,10 @@ const CvBuilder = (() => {
   }
 
   function resetCv() {
+    if (loadFailed) {
+      showToast('Your saved CV failed to load. Reset is disabled to protect saved data.', 'error');
+      return;
+    }
     if (!confirm('Clear every field and start over? This also removes your saved CV.')) return;
     cv = emptyCv();
     fillForm();
@@ -724,11 +745,13 @@ const CvBuilder = (() => {
   function showLoadError() {
     loadFailed = true;
     document.body.dataset.loadError = '1';
+    setLoadErrorControls(true);
     setStatus('error', 'Could not load your CV');
     if (!$('cv-load-error')) {
       const box = document.createElement('div');
       box.id = 'cv-load-error';
       box.className = 'cv-load-error';
+      box.setAttribute('role', 'alert');
       box.innerHTML = `
         <strong>We couldn't load your saved CV.</strong>
         <p>To protect what you've already saved, editing is paused until it loads.</p>
@@ -756,6 +779,9 @@ const CvBuilder = (() => {
     const local = readLocal();
 
     if (remote) {
+      loadFailed = false;
+      delete document.body.dataset.loadError;
+      setLoadErrorControls(false);
       verified = normalizeVerified(remote.locker_items);
       if (local && local.dirty) {
         cv = normalizeCv(local.cv);          // unsynced edits win over the older server copy
