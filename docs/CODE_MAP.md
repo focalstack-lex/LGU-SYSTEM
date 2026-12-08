@@ -1,6 +1,6 @@
 <!-- code-map
-generated: 2026-12-08T10:00:16.142Z
-commit: 75f1f68
+generated: 2026-12-08T10:16:52.958Z
+commit: 6cf7cf1
 fingerprint: f8c29d3dacf9560c
 -->
 # Code Map (Agent Navigation)

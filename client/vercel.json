@@ -2,8 +2,12 @@
   "installCommand": "npm install",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "redirects": [
+    { "source": "/", "destination": "/home", "permanent": false }
+  ],
   "rewrites": [
-    { "source": "/", "destination": "/landing.html" },
+    { "source": "/home", "destination": "/landing.html" },
+    { "source": "/home/", "destination": "/landing.html" },
     { "source": "/portal", "destination": "/index.html" },
     { "source": "/portal/", "destination": "/index.html" },
     { "source": "/transparency", "destination": "/transparency.html" },

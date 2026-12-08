@@ -175,7 +175,7 @@ const BLOCKED_STATIC = /^\/(?:package(?:-lock)?\.json|vite\.config\.mjs|.+\.bak)
 app.use((req, res, next) => (
   BLOCKED_STATIC.test(req.path) ? res.status(404).end() : next()
 ));
-app.get("/", (req, res) => res.sendFile(path.join(clientDir, "landing.html")));
+app.get(["/", "/home", "/home/"], (req, res) => res.sendFile(path.join(clientDir, "landing.html")));
 app.get(["/portal", "/portal/"], (req, res) => res.sendFile(path.join(clientDir, "index.html")));
 app.use(express.static(clientDir));
 
