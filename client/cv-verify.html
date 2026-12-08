@@ -1,101 +1,48 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Credential Verification - COE LGU System</title>
-
-  <!-- Fonts & Icons -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Career Passport Lookup · College of Engineering</title>
+  <meta name="description" content="Lookup for a student-shared Career Passport record in the College of Engineering portal database." />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#141416" />
+  <link rel="icon" type="image/png" href="assets/coe-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles/main.css" />
+  <link rel="stylesheet" href="styles/cv-verify.css" />
   <script src="vendor/iconify-icon.min.js"></script>
   <script src="vendor/icons-bundle.js?v=2"></script>
-
-  <style>
-    body {
-      font-family: 'Inter', sans-serif;
-      background: #f8fafc;
-      color: #0f172a;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-    }
-    .verify-card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 16px;
-      padding: 36px;
-      max-width: 600px;
-      width: 90%;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
-    }
-    .verify-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: #dcfce7;
-      color: #15803d;
-      font-weight: 700;
-      font-size: 0.85rem;
-      padding: 6px 14px;
-      border-radius: 20px;
-      margin-bottom: 16px;
-    }
-    .student-name {
-      font-size: 1.8rem;
-      font-weight: 800;
-      margin: 0 0 4px 0;
-    }
-    .student-course {
-      color: #3b82f6;
-      font-weight: 600;
-      font-size: 1.05rem;
-      margin-bottom: 20px;
-    }
-    .verified-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      margin-top: 20px;
-    }
-    .verified-item {
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      padding: 14px;
-      background: #f8fafc;
-    }
-    .verified-item-title {
-      font-weight: 700;
-      font-size: 0.95rem;
-      color: #0f172a;
-    }
-    .verified-item-sub {
-      font-size: 0.82rem;
-      color: #64748b;
-      margin-top: 2px;
-    }
-    .footer-stamp {
-      text-align: center;
-      margin-top: 28px;
-      font-size: 0.78rem;
-      color: #94a3b8;
-      border-top: 1px solid #f1f5f9;
-      padding-top: 16px;
-    }
-  </style>
+  <script src="js/init-theme.js?v=1.1"></script>
 </head>
-<body>
+<body class="cvv-body">
+  <a class="skip-link" href="#main-content">Skip to content</a>
 
-  <div class="verify-card" id="verify-container">
-    <div style="text-align: center; padding: 20px;">
-      <iconify-icon icon="line-md:loading-loop" style="font-size: 2.5rem; color: #3b82f6;"></iconify-icon>
-      <p style="color: #64748b; margin-top: 10px;">Verifying student credentials with College database...</p>
+  <header class="cvv-header">
+    <div class="cvv-header-inner">
+      <a href="/" class="cvv-brand">
+        <img src="assets/coe-logo.png" alt="" class="cvv-brand-logo" />
+        <span>College of Engineering</span>
+      </a>
+      <button type="button" class="cvv-theme-btn" id="cvv-theme-toggle" aria-label="Switch theme" title="Switch theme">
+        <iconify-icon icon="solar:sun-linear" id="cvv-theme-icon" aria-hidden="true"></iconify-icon>
+      </button>
     </div>
-  </div>
+  </header>
+
+  <main class="cvv-main" id="main-content" tabindex="-1">
+    <section class="verify-card" id="verify-container" aria-live="polite">
+      <div class="cvv-state" role="status">
+        <span class="cvv-state-icon" aria-hidden="true"><iconify-icon icon="solar:shield-check-linear"></iconify-icon></span>
+        <p>Looking up shared Career Passport record…</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="cvv-footer">
+    College of Engineering Student Council (LGU), Cor Jesu College
+  </footer>
 
   <script type="module" src="js/entry/cv-verify.js"></script>
 </body>

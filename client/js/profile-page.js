@@ -339,6 +339,83 @@ const ProfilePage = (() => {
               <iconify-icon icon="solar:alt-arrow-right-linear" aria-hidden="true"></iconify-icon>
             </span>
           </a>
+
+          <button type="button" class="prof-row" data-toggle-panel="panel-cv-privacy" aria-expanded="false" aria-controls="panel-cv-privacy" id="prof-cv-privacy-row">
+            <span class="prof-row-left">
+              <iconify-icon class="prof-row-icon" icon="solar:diploma-verified-linear" aria-hidden="true"></iconify-icon>
+              <span class="prof-row-label">Career Passport sharing</span>
+            </span>
+            <span class="prof-row-right">
+              <span class="prof-row-value" id="prof-cv-share-status">Checking…</span>
+              <iconify-icon icon="solar:alt-arrow-down-linear" aria-hidden="true"></iconify-icon>
+            </span>
+          </button>
+          <div class="prof-panel hidden" id="panel-cv-privacy">
+            <p class="prof-panel-note">New Career Passports default to private. Turn sharing on only when you want to share a lookup link with an employer or reviewer.</p>
+            <p class="prof-panel-note hidden" id="prof-cv-share-link-wrap">Share link: <a href="/cv-verify" id="prof-cv-share-link" target="_blank" rel="noopener">/cv-verify</a></p>
+            <p class="prof-feedback hidden" id="prof-cv-share-feedback" role="status"></p>
+            <div class="prof-form-actions">
+              <button type="button" class="btn btn-secondary" id="prof-cv-share-toggle" disabled>Loading…</button>
+            </div>
+          </div>
+
+          <button type="button" class="prof-row" id="prof-export-data-btn">
+            <span class="prof-row-left">
+              <iconify-icon class="prof-row-icon" icon="solar:download-minimalistic-bold" aria-hidden="true"></iconify-icon>
+              <span class="prof-row-label">Download my data</span>
+            </span>
+            <span class="prof-row-right">
+              <span class="prof-row-value" id="prof-export-status">JSON export</span>
+              <iconify-icon icon="solar:alt-arrow-right-linear" aria-hidden="true"></iconify-icon>
+            </span>
+          </button>
+
+          <button type="button" class="prof-row" data-toggle-panel="panel-privacy-req" aria-expanded="false" aria-controls="panel-privacy-req">
+            <span class="prof-row-left">
+              <iconify-icon class="prof-row-icon" icon="solar:info-circle-linear" aria-hidden="true"></iconify-icon>
+              <span class="prof-row-label">Request correction or deletion</span>
+            </span>
+            <span class="prof-row-right">
+              <span class="prof-row-value">RA 10173</span>
+              <iconify-icon icon="solar:alt-arrow-down-linear" aria-hidden="true"></iconify-icon>
+            </span>
+          </button>
+          <div class="prof-panel hidden" id="panel-privacy-req">
+            <p class="prof-panel-note">Financial and enrollment records carry institutional retention duties, so corrections and deletion requests are reviewed by council officers rather than self-deleted.</p>
+            <form class="prof-form" id="prof-privacy-req-form" novalidate>
+              <div class="prof-field">
+                <label for="prof-req-type">Request Type</label>
+                <select id="prof-req-type">
+                  <option value="correction">Profile or academic record correction</option>
+                  <option value="deletion">Account or personal data deletion request</option>
+                </select>
+              </div>
+              <div class="prof-field">
+                <label for="prof-req-details">Details</label>
+                <textarea id="prof-req-details" rows="3" maxlength="1000" placeholder="Describe the record to correct or remove (at least 10 characters)"></textarea>
+              </div>
+              <p class="prof-feedback hidden" id="prof-req-feedback" role="status"></p>
+              <div class="prof-form-actions">
+                <button type="submit" class="btn btn-primary" id="prof-req-submit">Submit request</button>
+              </div>
+            </form>
+          </div>
+
+          ${isOfficer ? `
+          <button type="button" class="prof-row" data-toggle-panel="panel-mfa" aria-expanded="false" aria-controls="panel-mfa">
+            <span class="prof-row-left">
+              <iconify-icon class="prof-row-icon" icon="solar:shield-check-linear" aria-hidden="true"></iconify-icon>
+              <span class="prof-row-label">Officer multi-factor authentication (MFA)</span>
+            </span>
+            <span class="prof-row-right">
+              <span class="prof-row-value" id="prof-mfa-status">Checking…</span>
+              <iconify-icon icon="solar:alt-arrow-down-linear" aria-hidden="true"></iconify-icon>
+            </span>
+          </button>
+          <div class="prof-panel hidden" id="panel-mfa">
+            <p class="prof-panel-note">Officers record funds and approve rosters. Enrolling a TOTP authenticator app adds a second factor. Recovery path: if you lose your authenticator device, contact the system administrator to remove your factor in Supabase Auth.</p>
+            <div id="prof-mfa-body"></div>
+          </div>` : ''}
         </div>
       </section>
 
@@ -582,6 +659,252 @@ const ProfilePage = (() => {
       dirty = false;
       await window.Auth.logout();
     });
+
+    initCvSharingControl();
+    initDataExportControl();
+    initPrivacyRequestForm();
+    if (document.getElementById('prof-mfa-body')) {
+      initOfficerMfaControl();
+    }
+  }
+
+  function apiBase() {
+    return (window.API_BASE || '').replace(/\/$/, '');
+  }
+
+  async function authHeaders() {
+    const session = await window.Auth.getSession();
+    const token = session?.access_token || '';
+    return {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    };
+  }
+
+  async function initCvSharingControl() {
+    const statusEl = document.getElementById('prof-cv-share-status');
+    const toggleBtn = document.getElementById('prof-cv-share-toggle');
+    const linkWrap = document.getElementById('prof-cv-share-link-wrap');
+    const linkEl = document.getElementById('prof-cv-share-link');
+    const fb = document.getElementById('prof-cv-share-feedback');
+    if (!statusEl || !toggleBtn) return;
+
+    let isPublic = false;
+    let shareToken = null;
+
+    function syncUi() {
+      statusEl.textContent = isPublic ? 'Shared by link' : 'Private';
+      statusEl.className = `prof-row-value ${isPublic ? 'prof-row-value--ok' : ''}`;
+      toggleBtn.disabled = false;
+      toggleBtn.textContent = isPublic ? 'Make CV private' : 'Enable share link';
+      if (linkWrap && linkEl) {
+        if (isPublic && shareToken) {
+          const href = `/cv-verify?token=${encodeURIComponent(shareToken)}`;
+          linkEl.href = href;
+          linkEl.textContent = href;
+          linkWrap.classList.remove('hidden');
+        } else {
+          linkWrap.classList.add('hidden');
+        }
+      }
+    }
+
+    try {
+      const res = await fetch(`${apiBase()}/api/cv/me`, { headers: await authHeaders() });
+      if (!res.ok) throw new Error('No saved CV');
+      const data = await res.json();
+      isPublic = Boolean(data?.is_public);
+      shareToken = data?.share_token || null;
+      syncUi();
+    } catch {
+      statusEl.textContent = 'Not created';
+      toggleBtn.disabled = true;
+      toggleBtn.textContent = 'Save a CV first';
+      return;
+    }
+
+    toggleBtn.addEventListener('click', async () => {
+      toggleBtn.disabled = true;
+      toggleBtn.textContent = 'Updating…';
+      if (fb) fb.classList.add('hidden');
+      try {
+        const res = await fetch(`${apiBase()}/api/cv/me/sharing`, {
+          method: 'PATCH',
+          headers: await authHeaders(),
+          body: JSON.stringify({ is_public: !isPublic }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Could not update sharing setting.');
+        isPublic = Boolean(data.is_public);
+        shareToken = data.share_token || null;
+        syncUi();
+        S().toast(isPublic ? 'Career Passport link enabled.' : 'Career Passport set to private.', 'success');
+      } catch (err) {
+        if (fb) {
+          fb.textContent = err?.message || 'Could not update sharing setting.';
+          fb.className = 'prof-feedback prof-feedback--error';
+        }
+        syncUi();
+      }
+    });
+  }
+
+  function initDataExportControl() {
+    const btn = document.getElementById('prof-export-data-btn');
+    const status = document.getElementById('prof-export-status');
+    if (!btn) return;
+    btn.addEventListener('click', async () => {
+      if (btn.disabled) return;
+      btn.disabled = true;
+      if (status) status.textContent = 'Preparing…';
+      try {
+        const res = await fetch(`${apiBase()}/api/admin/my-data-export`, { headers: await authHeaders() });
+        if (!res.ok) throw new Error('Export failed.');
+        const data = await res.json();
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'coe-my-data.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        S().toast('Your data export has been downloaded.', 'success');
+      } catch {
+        S().toast('Could not download your data right now.', 'error');
+      } finally {
+        btn.disabled = false;
+        if (status) status.textContent = 'JSON export';
+      }
+    });
+  }
+
+  function initPrivacyRequestForm() {
+    const form = document.getElementById('prof-privacy-req-form');
+    const fb = document.getElementById('prof-req-feedback');
+    const btn = document.getElementById('prof-req-submit');
+    if (!form) return;
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const request_type = document.getElementById('prof-req-type')?.value || 'correction';
+      const details = document.getElementById('prof-req-details')?.value.trim() || '';
+      if (details.length < 10) {
+        if (fb) {
+          fb.textContent = 'Please enter at least 10 characters describing your request.';
+          fb.className = 'prof-feedback prof-feedback--error';
+        }
+        return;
+      }
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Submitting…';
+      }
+      try {
+        const res = await fetch(`${apiBase()}/api/admin/privacy-request`, {
+          method: 'POST',
+          headers: await authHeaders(),
+          body: JSON.stringify({ request_type, details }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Could not submit request.');
+        form.reset();
+        if (fb) {
+          fb.textContent = data.message || 'Request submitted to council officers.';
+          fb.className = 'prof-feedback prof-feedback--success';
+        }
+        S().toast('Privacy request logged.', 'success');
+      } catch (err) {
+        if (fb) {
+          fb.textContent = err?.message || 'Could not submit request.';
+          fb.className = 'prof-feedback prof-feedback--error';
+        }
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Submit request';
+        }
+      }
+    });
+  }
+
+  async function initOfficerMfaControl() {
+    const statusEl = document.getElementById('prof-mfa-status');
+    const bodyEl = document.getElementById('prof-mfa-body');
+    const mfa = window.supabaseClient?.auth?.mfa;
+    if (!statusEl || !bodyEl) return;
+    if (!mfa) {
+      statusEl.textContent = 'Unavailable';
+      bodyEl.innerHTML = '<p class="prof-panel-note">MFA is unavailable in this browser session.</p>';
+      return;
+    }
+
+    async function refreshMfa() {
+      try {
+        const { data, error } = await mfa.listFactors();
+        if (error) throw error;
+        const verified = (data?.totp || []).filter((f) => f.status === 'verified');
+        if (verified.length > 0) {
+          statusEl.textContent = 'Enabled';
+          statusEl.className = 'prof-row-value prof-row-value--ok';
+          bodyEl.innerHTML = `
+            <p class="prof-panel-note">TOTP authenticator is active on your officer account.</p>
+            <div class="prof-form-actions">
+              <button type="button" class="btn btn-secondary" id="prof-mfa-unenroll">Disable MFA</button>
+            </div>`;
+          document.getElementById('prof-mfa-unenroll')?.addEventListener('click', async () => {
+            if (!window.confirm('Disable multi-factor authentication on your officer account?')) return;
+            await mfa.unenroll({ factorId: verified[0].id });
+            S().toast('MFA disabled.', 'info');
+            refreshMfa();
+          });
+        } else {
+          statusEl.textContent = 'Not enrolled';
+          statusEl.className = 'prof-row-value prof-row-value--warn';
+          bodyEl.innerHTML = `
+            <div class="prof-form-actions">
+              <button type="button" class="btn btn-primary" id="prof-mfa-enroll">Set up authenticator app</button>
+            </div>`;
+          document.getElementById('prof-mfa-enroll')?.addEventListener('click', async () => {
+            const { data: enrolled, error: enrollErr } = await mfa.enroll({ factorType: 'totp' });
+            if (enrollErr || !enrolled?.totp) {
+              S().toast(enrollErr?.message || 'Could not start MFA enrollment.', 'error');
+              return;
+            }
+            const esc = S().esc;
+            bodyEl.innerHTML = `
+              <p class="prof-panel-note">Add this setup key to your authenticator app, then enter the 6-digit code to verify:</p>
+              <p class="prof-panel-note"><code>${esc(enrolled.totp.secret)}</code></p>
+              <form class="prof-form" id="prof-mfa-verify-form" novalidate>
+                <div class="prof-field">
+                  <label for="prof-mfa-code">6-Digit Authenticator Code</label>
+                  <input type="text" id="prof-mfa-code" inputmode="numeric" maxlength="6" placeholder="123456" />
+                </div>
+                <div class="prof-form-actions">
+                  <button type="submit" class="btn btn-primary">Verify &amp; Enable</button>
+                </div>
+              </form>`;
+            document.getElementById('prof-mfa-verify-form')?.addEventListener('submit', async (ev) => {
+              ev.preventDefault();
+              const code = document.getElementById('prof-mfa-code')?.value.trim() || '';
+              const { error: verErr } = await mfa.challengeAndVerify({ factorId: enrolled.id, code });
+              if (verErr) {
+                S().toast(verErr.message || 'Invalid code. Try again.', 'error');
+                return;
+              }
+              S().toast('Officer MFA enabled.', 'success');
+              refreshMfa();
+            });
+          });
+        }
+      } catch {
+        statusEl.textContent = 'Unavailable';
+        bodyEl.innerHTML = '<p class="prof-panel-note">Could not check MFA status right now.</p>';
+      }
+    }
+
+    refreshMfa();
   }
 
   async function load(session) {

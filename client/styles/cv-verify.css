@@ -1,0 +1,247 @@
+/* =============================================
+   cv-verify.css - Shared Career Passport Record View (/cv-verify)
+   Flat Dark Charcoal & Soft Coral design system.
+   Tokens only (inherited from main.css). No gradients, no inline hexes.
+   ============================================= */
+
+.cvv-body {
+  background: var(--background);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.cvv-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.cvv-header-inner {
+  max-width: 680px;
+  margin: 0 auto;
+  min-height: 58px;
+  padding: 0.5rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.cvv-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  text-decoration: none;
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.cvv-brand-logo {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.cvv-theme-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  background: var(--surface-secondary);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.cvv-theme-btn:hover {
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
+
+.cvv-main {
+  flex: 1;
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 2.25rem 1.25rem 3.5rem;
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.verify-card {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.85rem;
+  box-sizing: border-box;
+}
+
+.verify-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: var(--radius-pill);
+  background: rgba(var(--success-rgb), 0.12);
+  color: var(--success);
+  font-family: var(--font-data);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+
+.student-name {
+  margin: 0 0 0.25rem;
+  font-size: clamp(1.45rem, 3.2vw, 1.85rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.student-course {
+  color: var(--primary);
+  font-weight: 600;
+  font-size: 0.98rem;
+  margin-bottom: 0.65rem;
+}
+
+.student-headline {
+  margin: 0 0 1.35rem;
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.meta-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 1.25rem;
+}
+
+.meta-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.88rem;
+}
+
+.meta-row:last-child {
+  border-bottom: 0;
+}
+
+.meta-row span {
+  color: var(--text-secondary);
+}
+
+.meta-row strong {
+  color: var(--text-primary);
+  text-align: right;
+}
+
+.security-seal {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.95rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--surface-secondary);
+  border: 1px solid var(--border);
+}
+
+.security-seal-icon {
+  font-size: 1.35rem;
+  color: var(--success);
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+}
+
+.security-seal-title {
+  display: block;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 0.2rem;
+}
+
+.security-seal-text {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.cvv-state {
+  text-align: center;
+  padding: 1.5rem 0.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.cvv-state-icon {
+  font-size: 2.25rem;
+  color: var(--text-tertiary);
+}
+
+.cvv-state-icon--error {
+  color: var(--error);
+}
+
+.cvv-state h1,
+.cvv-state h2 {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.cvv-state p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  max-width: 42ch;
+  line-height: 1.5;
+}
+
+.cvv-footer {
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  padding: 1.1rem;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--text-tertiary);
+}
+
+@media (max-width: 480px) {
+  .verify-card {
+    padding: 1.25rem 1.1rem;
+  }
+
+  .meta-row {
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .meta-row strong {
+    text-align: left;
+  }
+}

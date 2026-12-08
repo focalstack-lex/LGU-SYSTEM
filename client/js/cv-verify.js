@@ -1,9 +1,34 @@
 // ==========================================================================
-// cv-verify.js - Public Credential Verification View
+// cv-verify.js - Shared Career Passport Lookup View
 // All API-sourced values are escaped before insertion.
 // ==========================================================================
 document.addEventListener('DOMContentLoaded', async () => {
   'use strict';
+
+  function getTheme() {
+    return document.documentElement.getAttribute('data-theme')
+      || localStorage.getItem('theme')
+      || 'dark';
+  }
+
+  function applyTheme(theme) {
+    const next = theme === 'light' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem('theme', next); } catch {}
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      const bg = getComputedStyle(document.documentElement).getPropertyValue('--background').trim();
+      if (bg) meta.setAttribute('content', bg);
+    }
+    const icon = document.getElementById('cvv-theme-icon');
+    if (icon) icon.setAttribute('icon', next === 'dark' ? 'solar:sun-linear' : 'solar:moon-linear');
+  }
+
+  applyTheme(getTheme());
+  document.getElementById('cvv-theme-toggle')?.addEventListener('click', () => {
+    applyTheme(getTheme() === 'dark' ? 'light' : 'dark');
+  });
+
   const urlParams = new URLSearchParams(window.location.search);
   const token = urlParams.get('token');
   const container = document.getElementById('verify-container');
@@ -16,65 +41,65 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   if (!token) {
     container.innerHTML = `
-      <div style="text-align: center;">
-        <iconify-icon icon="solar:danger-circle-bold" style="font-size: 3rem; color: #ef4444;"></iconify-icon>
-        <h2>Invalid Verification Link</h2>
-        <p style="color: #64748b;">No verification token provided.</p>
-      </div>
-    `;
+      <div class="cvv-state" role="alert">
+        <span class="cvv-state-icon cvv-state-icon--error" aria-hidden="true"><iconify-icon icon="solar:danger-triangle-linear"></iconify-icon></span>
+        <h1>Invalid Share Link</h1>
+        <p>No Career Passport share token was provided in this link.</p>
+      </div>`;
     return;
   }
 
   try {
     const res = await fetch(`/api/cv/verify/${encodeURIComponent(token)}`);
-    if (!res.ok) throw new Error('Verification failed');
+    if (!res.ok) throw new Error('Lookup failed');
 
     const data = await res.json();
+    const updatedStr = data.updated_at
+      ? new Date(data.updated_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+      : 'Not recorded';
 
     container.innerHTML = `
       <div class="verify-badge">
-        <iconify-icon icon="solar:verified-check-bold"></iconify-icon>
-        OFFICIALLY VERIFIED STUDENT CREDENTIALS
+        <iconify-icon icon="solar:shield-check-linear" aria-hidden="true"></iconify-icon>
+        <span>COE Portal Record</span>
       </div>
 
       <h1 class="student-name">${esc(data.student_name)}</h1>
-      <div class="student-course">${esc(data.course)} &bull; Candidate ${data.enrollment_year ? esc(Number(data.enrollment_year) + 4) : ''}</div>
-      <p style="font-size: 0.9rem; color: #475569; margin-bottom: 20px;">${esc(data.headline || 'College of Engineering Student')}</p>
+      <div class="student-course">${esc(data.course)}${data.enrollment_year ? ` · Batch ${esc(data.enrollment_year)}` : ''}</div>
+      <p class="student-headline">${esc(data.headline || 'College of Engineering Student')}</p>
 
-      <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 8px;">College Verified Achievements & Roles</h3>
-
-      <div class="meta-row">
-        <span>Verified Identity:</span>
-        <strong>${esc(data.student_name)} (${esc(data.course)})</strong>
-      </div>
-      <div class="meta-row">
-        <span>Curriculum Standing:</span>
-        <strong>Official Batch ${esc(data.enrollment_year || 'N/A')}</strong>
-      </div>
-      <div class="meta-row">
-        <span>Verification Timestamp:</span>
-        <strong>${esc(data.verified_at ? new Date(data.verified_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Active Record')}</strong>
-      </div>
-      <div class="meta-row">
-        <span>Institutional Authority:</span>
-        <strong>Cor Jesu College - College of Engineering</strong>
+      <div class="meta-list">
+        <div class="meta-row">
+          <span>Student</span>
+          <strong>${esc(data.student_name)} (${esc(data.course)})</strong>
+        </div>
+        <div class="meta-row">
+          <span>Enrollment Year</span>
+          <strong>${esc(data.enrollment_year || 'Not listed')}</strong>
+        </div>
+        <div class="meta-row">
+          <span>Last Updated</span>
+          <strong>${esc(updatedStr)}</strong>
+        </div>
+        <div class="meta-row">
+          <span>Institution</span>
+          <strong>Cor Jesu College, College of Engineering</strong>
+        </div>
       </div>
 
       <div class="security-seal">
-        <iconify-icon icon="solar:shield-check-bold" style="font-size: 1.5rem; color: #16a34a;"></iconify-icon>
+        <span class="security-seal-icon" aria-hidden="true"><iconify-icon icon="solar:shield-check-linear"></iconify-icon></span>
         <div>
-          <strong style="color: #15803d; display: block; font-size: 0.85rem;">Cryptographically Signed Record</strong>
-          <span style="font-size: 0.75rem; color: #64748b;">This profile has been verified against the official COE student database records.</span>
+          <strong class="security-seal-title">Database-Matched Portal Record</strong>
+          <span class="security-seal-text">This summary matches a student-shared Career Passport record stored in the College of Engineering portal database.</span>
         </div>
-      </div>
-    `;
-  } catch (e) {
+      </div>`;
+  } catch {
     container.innerHTML = `
-      <div style="text-align: center;">
-        <iconify-icon icon="solar:close-circle-bold" style="font-size: 3rem; color: #ef4444;"></iconify-icon>
-        <h2>Verification Record Not Found</h2>
-        <p style="color: #64748b;">This certificate is invalid, revoked, or has expired.</p>
-      </div>
-    `;
+      <div class="cvv-state" role="alert">
+        <span class="cvv-state-icon cvv-state-icon--error" aria-hidden="true"><iconify-icon icon="solar:danger-triangle-linear"></iconify-icon></span>
+        <h1>Record Not Found or Private</h1>
+        <p>This Career Passport link is invalid, private, or no longer shared by the student.</p>
+      </div>`;
   }
 });

@@ -76,6 +76,91 @@ router.post('/profile', async (req, res) => {
   res.json(data);
 });
 
+// ── GET /api/admin/my-data-export (Phase 5a - RA 10173 self-export) ──────────
+// Strictly scoped to req.user.id with an explicit field allowlist.
+// Never returns receipts, donor names, or another user's identifiers.
+router.get('/my-data-export', async (req, res) => {
+  const userId = req.user?.id;
+  if (!userId) {
+    return res.status(401).json({ error: 'User session not active.' });
+  }
+
+  try {
+    const [profileRes, unitsRes, enrollRes, cvRes] = await Promise.all([
+      supabase
+        .from('profiles')
+        .select('full_name, email, course, year_level, enrollment_year, role, is_verified, created_at')
+        .eq('id', userId)
+        .maybeSingle(),
+      supabase
+        .from('student_units')
+        .select('school_year, semester, status, grade, lec_status, lec_grade, lab_status, lab_grade, schedule, instructor, subjects(code, title, units)')
+        .eq('user_id', userId),
+      supabase
+        .from('enrollment_submissions')
+        .select('school_year, semester, status, created_at, submitted_at, reviewed_at, encoded_at')
+        .eq('user_id', userId),
+      supabase
+        .from('student_cvs')
+        .select('full_name, headline, summary, contact_email, contact_phone, location, linkedin_url, github_url, portfolio_url, education, technical_skills, soft_skills, capstone_project, custom_sections, is_public, updated_at')
+        .eq('user_id', userId)
+        .maybeSingle(),
+    ]);
+
+    const payload = {
+      exported_at: new Date().toISOString(),
+      notice: 'Personal data export under RA 10173 (Data Privacy Act of 2012). Scoped strictly to your own account.',
+      profile: profileRes.data || null,
+      academic_units: Array.isArray(unitsRes.data) ? unitsRes.data : [],
+      enrollment_submissions: Array.isArray(enrollRes.data) ? enrollRes.data : [],
+      cv: cvRes.data || null,
+    };
+
+    res.setHeader('Content-Disposition', 'attachment; filename="coe-my-data.json"');
+    res.json(payload);
+  } catch (err) {
+    logError('My data export failed:', err);
+    res.status(500).json({ error: 'Failed to export account data.' });
+  }
+});
+
+// ── POST /api/admin/privacy-request (Phase 5b - correction / deletion request) ─
+// Logs an auditable request for council officers; never self-deletes records
+// that carry financial or academic retention obligations.
+router.post('/privacy-request', async (req, res) => {
+  const userId = req.user?.id;
+  if (!userId) {
+    return res.status(401).json({ error: 'User session not active.' });
+  }
+
+  const requestType = String(req.body?.request_type || '').trim().toLowerCase();
+  const details = sanitizeText(req.body?.details || '').trim();
+
+  if (!['correction', 'deletion'].includes(requestType)) {
+    return res.status(400).json({ error: 'request_type must be correction or deletion.' });
+  }
+  if (details.length < 10 || details.length > 1000) {
+    return res.status(400).json({ error: 'Please provide between 10 and 1000 characters describing your request.' });
+  }
+
+  try {
+    await logAudit({
+      userId,
+      action: requestType === 'deletion' ? 'PRIVACY_DELETION_REQUEST' : 'PRIVACY_CORRECTION_REQUEST',
+      targetTable: 'profiles',
+      targetId: userId,
+      details: { request_type: requestType, summary: details },
+    });
+    res.status(201).json({
+      ok: true,
+      message: 'Your request has been logged for College of Engineering Student Council review.',
+    });
+  } catch (err) {
+    logError('Privacy request log failed:', err);
+    res.status(500).json({ error: 'Could not submit your request right now.' });
+  }
+});
+
 // ── PATCH /api/admin/users/:id/role ──────────────────────────────────────────
 // Fail-closed: only admins and governors pass requireGovernorOrAdmin (students,
 // officers, cashiers, and profile-less users are rejected before this handler).

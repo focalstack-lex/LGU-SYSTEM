@@ -311,6 +311,7 @@ router.put('/me', authMiddleware, cvSaveLimiter, async (req, res) => {
       selected_locker_items: Array.isArray(body.selected_locker_items)
         ? body.selected_locker_items.filter((s) => typeof s === 'string' && /^[\w-]{1,80}$/.test(s)).slice(0, 50)
         : [],
+      ...(typeof body.is_public === 'boolean' ? { is_public: body.is_public } : {}),
       updated_at: new Date()
     };
 
@@ -329,47 +330,72 @@ router.put('/me', authMiddleware, cvSaveLimiter, async (req, res) => {
       return res.status(500).json({ error: 'Failed to save CV profile.' });
     }
 
-    return res.json({ ok: true, updated_at: data.updated_at });
+    return res.json({ ok: true, updated_at: data.updated_at, is_public: Boolean(data.is_public) });
   } catch (err) {
     console.error('[CV PUT Error]:', err);
     return res.status(500).json({ error: 'Server error updating CV.' });
   }
 });
 
-// GET /api/cv/verify/:token - Public lookup endpoint for QR verification
+// PATCH /api/cv/me/sharing - Explicit opt-in/out for Career Passport share link
+router.patch('/me/sharing', authMiddleware, cvSaveLimiter, async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const isPublic = req.body?.is_public;
+    if (typeof isPublic !== 'boolean') {
+      return res.status(400).json({ error: 'is_public must be a boolean.' });
+    }
+
+    const { data, error } = await supabase
+      .from('student_cvs')
+      .update({ is_public: isPublic, updated_at: new Date() })
+      .eq('user_id', userId)
+      .select('is_public, share_token, updated_at')
+      .maybeSingle();
+
+    if (error) {
+      console.error('[CV SHARING PATCH Error]:', error);
+      return res.status(500).json({ error: 'Failed to update CV sharing setting.' });
+    }
+    if (!data) {
+      return res.status(404).json({ error: 'Save your CV in the CV Builder first before changing sharing settings.' });
+    }
+
+    return res.json({
+      ok: true,
+      is_public: Boolean(data.is_public),
+      share_token: data.is_public ? data.share_token : null,
+      updated_at: data.updated_at,
+    });
+  } catch (err) {
+    console.error('[CV SHARING PATCH Exception]:', err);
+    return res.status(500).json({ error: 'Server error updating CV sharing setting.' });
+  }
+});
+
+// GET /api/cv/verify/:token - Public lookup endpoint for shared Career Passport links
 router.get('/verify/:token', async (req, res) => {
   try {
     const { token } = req.params;
 
     const { data: cv, error } = await supabase
       .from('student_cvs')
-      .select('*, profiles(full_name, course, year_level, enrollment_year)')
+      .select('headline, updated_at, profiles(full_name, course, enrollment_year)')
       .eq('share_token', token)
       .eq('is_public', true)
       .maybeSingle();
 
     if (error || !cv) {
-      return res.status(404).json({ error: 'Verified CV not found or private.' });
+      return res.status(404).json({ error: 'Shared CV record not found or private.' });
     }
 
-    // Fetch verified locker items for the CV owner
-    const lockerItems = await fetchVerifiedMilestones(cv.user_id, cv.contact_email);
-
+    // Trimmed strictly to the fields rendered by client/js/cv-verify.js.
     return res.json({
       student_name: cv.profiles?.full_name || 'COE Student',
       course: cv.profiles?.course || 'Engineering',
       enrollment_year: cv.profiles?.enrollment_year || '',
-      headline: cv.headline,
-      summary: cv.summary,
-      contact_email: cv.contact_email,
-      linkedin_url: cv.linkedin_url,
-      portfolio_url: cv.portfolio_url,
-      technical_skills: cv.technical_skills,
-      capstone_project: cv.capstone_project,
-      work_experience: cv.work_experience,
-      verified_milestones: lockerItems.filter(item => (cv.selected_locker_items || []).includes(item.id)),
-      share_token: cv.share_token,
-      updated_at: cv.updated_at
+      headline: cv.headline || '',
+      updated_at: cv.updated_at || null,
     });
   } catch (err) {
     console.error('[CV VERIFY Error]:', err);

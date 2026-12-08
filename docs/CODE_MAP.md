@@ -1,7 +1,7 @@
 <!-- code-map
-generated: 2026-12-08T09:46:31.219Z
-commit: fc3cdc5
-fingerprint: c7c991fcf197af3b
+generated: 2026-12-08T10:00:16.142Z
+commit: 75f1f68
+fingerprint: f8c29d3dacf9560c
 -->
 # Code Map (Agent Navigation)
 
@@ -14,8 +14,8 @@ disagree, the code wins and the map is regenerated.
 
 ## Summary
 
-- Files indexed: 219
-- Total lines indexed: 58,558
+- Files indexed: 222
+- Total lines indexed: 59,294
 - Anchor index emitted for files over 300 lines: 44
 
 ### Areas
@@ -23,22 +23,22 @@ disagree, the code wins and the map is regenerated.
 | Area | Files | Lines |
 |---|---:|---:|
 | `.` | 2 | 2,221 |
-| `client` | 11 | 3,945 |
+| `client` | 11 | 3,892 |
 | `client/feedback` | 2 | 227 |
-| `client/js` | 35 | 14,510 |
+| `client/js` | 35 | 14,858 |
 | `client/js/entry` | 11 | 102 |
 | `client/js/faculty` | 1 | 489 |
 | `client/js/officer` | 2 | 3,346 |
-| `client/styles` | 11 | 16,273 |
+| `client/styles` | 12 | 16,538 |
 | `electron` | 3 | 358 |
 | `scripts` | 74 | 8,065 |
 | `server` | 1 | 257 |
 | `server/lib` | 8 | 731 |
 | `server/middleware` | 2 | 122 |
-| `server/routes` | 13 | 4,401 |
-| `supabase/migrations` | 37 | 2,827 |
+| `server/routes` | 13 | 4,512 |
+| `supabase/migrations` | 38 | 2,838 |
 | `supabase/policies` | 1 | 90 |
-| `tests` | 4 | 469 |
+| `tests` | 5 | 523 |
 | `tests/electron` | 1 | 125 |
 
 ## .
@@ -59,9 +59,9 @@ disagree, the code wins and the map is regenerated.
 | `vite.config.mjs` | 124 | Frontend build |
 | `legal.html` | 120 | Legal |
 | `sw.js` | 113 | PWA Service Worker (app shell only) |
-| `cv-verify.html` | 103 | Cv Verify |
 | `faculty.html` | 103 | Faculty |
 | `transparency.html` | 53 | Transparency |
+| `cv-verify.html` | 50 | Cv Verify |
 | `profile.html` | 37 | Profile |
 
 ## client/feedback
@@ -77,12 +77,12 @@ disagree, the code wins and the map is regenerated.
 |---|---:|---|
 | `ai-assistant.js` | 1501 | Grizz: COE Mascot AI Assistant |
 | `app.js` | 1154 | Main Application Router |
+| `profile-page.js` | 978 | Standalone Profile & Settings Page (/profile) |
 | `units.js` | 943 | Credit Unit Tracker View Module |
 | `admin.js` | 905 | Admin View Module (Phase 4) |
 | `cv-builder.js` | 883 | College of Engineering CV Builder |
 | `enrollment.js` | 716 | Student Enrollment Verification (Phase B). |
 | `api.js` | 699 | API Helper Module with SWR Pre-Caching |
-| `profile-page.js` | 655 | Standalone Profile & Settings Page (/profile) |
 | `ui.js` | 623 | Shared UI Utilities |
 | `profile.js` | 614 | User Account Profile & Settings Controller |
 | `reports.js` | 534 | client/js/reports.js - Phase 3 Reporting |
@@ -103,8 +103,8 @@ disagree, the code wins and the map is regenerated.
 | `income.js` | 152 | General Income Tracker Module |
 | `roster.js` | 140 | Official CoE Student Roster Validation (Supabase DB-backed) |
 | `swr-cache.js` | 139 | Swr Cache |
+| `cv-verify.js` | 106 | Shared Career Passport Lookup View |
 | `updates.js` | 106 | Announcements and Notifications pages (student portal) |
-| `cv-verify.js` | 81 | Public Credential Verification View |
 | `landing.js` | 73 | Public Landing Hub Controller |
 | `config.js` | 57 | Supabase Client Configuration |
 | `legal.js` | 52 | Static Legal Page Theme Controller |
@@ -151,9 +151,10 @@ disagree, the code wins and the map is regenerated.
 | `extension-shell.css` | 421 | Shared Standalone Extension Shell |
 | `landing.css` | 402 | Public Landing Hub (/) |
 | `transparency.css` | 352 | Public Transparency Extension |
-| `profile.css` | 304 | Standalone Profile & Settings Page (/profile) |
+| `profile.css` | 321 | Standalone Profile & Settings Page (/profile) |
 | `legal.css` | 267 | Static Legal, Privacy, Terms & Accessibility Page (/legal) |
 | `feedback.css` | 265 | /feedback standalone portal |
+| `cv-verify.css` | 248 | Shared Career Passport Record View (/cv-verify) |
 | `feedback-view.css` | 178 | developer-only feedback viewer |
 
 ## electron
@@ -274,11 +275,11 @@ disagree, the code wins and the map is regenerated.
 | File | Lines | Purpose |
 |---|---:|---|
 | `units.js` | 717 | server/routes/units.js - Credit Unit Tracker API |
-| `admin.js` | 526 | server/routes/admin.js - Admin-Only Operations |
+| `admin.js` | 611 | server/routes/admin.js - Admin-Only Operations |
 | `reports.js` | 470 | Reports |
 | `transactions.js` | 459 | Transactions |
 | `faculty.js` | 440 | server/routes/faculty.js - Load evaluation + SA encoding queue (Phase B). |
-| `cv.js` | 381 | CV field sanitation |
+| `cv.js` | 407 | CV field sanitation |
 | `events.js` | 358 | Events |
 | `enrollment.js` | 272 | server/routes/enrollment.js - Student load submission (Phase B). |
 | `notifications.js` | 195 | Notifications |
@@ -327,6 +328,7 @@ disagree, the code wins and the map is regenerated.
 | `040_max_units_per_term.sql` | 15 | Migration 040: Unit cap per term for enrollment loads |
 | `022_add_profile_insert_rls.sql` | 13 | Add Profile Insert Rls |
 | `020_add_funding_source_to_events.sql` | 12 | 020_add_funding_source_to_events.sql |
+| `042_cv_private_by_default.sql` | 11 | Migration 042: Make student CVs private by default (Finding 4a) |
 | `013_add_avatar_url_to_profiles.sql` | 10 | Migration: 013_add_avatar_url_to_profiles.sql |
 
 ## supabase/policies
@@ -342,6 +344,7 @@ disagree, the code wins and the map is regenerated.
 | `grizz-recommend.test.js` | 216 | tests/grizz-recommend.test.js |
 | `enrollment-journey.test.js` | 117 | tests/enrollment-journey.test.js |
 | `enrollment-eligibility.test.js` | 99 | tests/enrollment-eligibility.test.js |
+| `privacy-and-cv.test.js` | 54 | Privacy And Cv.Test |
 | `transaction-event-id.test.js` | 37 | Transaction Event Id.Test |
 
 ## tests/electron
@@ -623,6 +626,17 @@ resolves to a window instead of a full read.
 - 1122: `#profile-security-email` | 1128: `#profile-new-password` | 1133: `#profile-confirm-password`
 - 1136: `#profile-security-feedback` | 1139: `#profile-save-security-btn`
 
+### `client/js/profile-page.js` (978 lines)
+
+- 7: `ProfilePage()` | 9: `S()` | 42: `computeEnrollmentYear()`
+- 48: `avatarMarkup()` | 53: `ch()` | 57: `setDirty()`
+- 63: `checkDirty()` | 69: `changed()` | 79: `roleRowsHtml()`
+- 164: `renderProfile()` | 491: `bindRenderedEvents()` | 671: `apiBase()`
+- 675: `authHeaders()` | 684: `initCvSharingControl()` | 695: `syncUi()`
+- 752: `initDataExportControl()` | 783: `initPrivacyRequestForm()` | 832: `initOfficerMfaControl()`
+- 843: `refreshMfa()` | 847: `verified()` | 910: `load()`
+- 928: `init()`
+
 ### `client/js/units.js` (943 lines)
 
 - 5: `Units()` | 34: `currentSchoolYear()` | 40: `currentSemester()`
@@ -706,14 +720,6 @@ resolves to a window instead of a full read.
 - 95: `bgFetch()` | 120: `fetchPromise()` | 244: `request()`
 - 249: `prefetchAll()` | 442: `email()`
 
-### `client/js/profile-page.js` (655 lines)
-
-- 7: `ProfilePage()` | 9: `S()` | 42: `computeEnrollmentYear()`
-- 48: `avatarMarkup()` | 53: `ch()` | 57: `setDirty()`
-- 63: `checkDirty()` | 69: `changed()` | 79: `roleRowsHtml()`
-- 164: `renderProfile()` | 414: `bindRenderedEvents()` | 587: `load()`
-- 605: `init()`
-
 ### `client/js/ui.js` (623 lines)
 
 - 5: `UI()` | 17: `groupOf()` | 21: `showView()`
@@ -740,6 +746,10 @@ resolves to a window instead of a full read.
 - 435: `saveGeneralProfile()` | 518: `syncAvatars()` | 540: `savePassword()`
 - 549: `invalid()` | 589: `setFeedback()`
 
+### `server/routes/admin.js` (611 lines)
+
+- 50: `computedEnrollmentYear()` | 425: `summary()` | 439: `totalReserved()`
+
 ### `client/styles/cv-builder.css` (567 lines)
 
 - 1: `cv-builder.css - College of Engineering CV Builder`
@@ -750,10 +760,6 @@ resolves to a window instead of a full read.
 - 129: `buildReportsHTML()` | 262: `getThemeColor()` | 267: `renderMonthlyChart()`
 - 350: `net()` | 388: `renderBreakdownChart()` | 472: `reloadCharts()`
 - 492: `downloadReport()`
-
-### `server/routes/admin.js` (526 lines)
-
-- 50: `computedEnrollmentYear()` | 340: `summary()` | 354: `totalReserved()`
 
 ### `client/js/grizz-recommend.js` (525 lines)
 
@@ -832,6 +838,13 @@ resolves to a window instead of a full read.
 - 15: `test()` | 76: `fmt()` | 164: `formatStudentName()`
 - 296: `mockFetch()` | 309: `fetchPromise()`
 
+### `server/routes/cv.js` (407 lines)
+
+- 17: `cvClean()` | 28: `cvEmail()` | 37: `cvUrl()`
+- 52: `cvList()` | 76: `cvEntries()` | 107: `cvYear()`
+- 114: `cvEducation()` | 115: `e()` | 116: `program()`
+- 127: `defaultEducation()` | 142: `fetchVerifiedMilestones()`
+
 ### `client/js/extension-shell.js` (402 lines)
 
 - 7: `ExtensionShell()` | 11: `esc()` | 21: `resolveEl()`
@@ -853,13 +866,6 @@ resolves to a window instead of a full read.
 - 208: `triggerFilter()` | 229: `populateEventFilter()` | 245: `editModal()`
 - 326: `deleteModal()`
 
-### `server/routes/cv.js` (381 lines)
-
-- 17: `cvClean()` | 28: `cvEmail()` | 37: `cvUrl()`
-- 52: `cvList()` | 76: `cvEntries()` | 107: `cvYear()`
-- 114: `cvEducation()` | 115: `e()` | 116: `program()`
-- 127: `defaultEducation()` | 142: `fetchVerifiedMilestones()`
-
 ### `scripts/security-attack-sim.js` (371 lines)
 
 - 25: `req()` | 37: `test()` | 50: `warn()`
@@ -873,6 +879,10 @@ resolves to a window instead of a full read.
 - 15: `TABLE public.student_units` | 16: `TABLE public.subjects` | 17: `TABLE public.curriculum_requirements`
 - 62: `POLICY Requirements` | 66: `POLICY Only` | 73: `POLICY Subjects`
 - 84: `POLICY Students` | 100: `POLICY Admins`
+
+### `client/styles/profile.css` (321 lines)
+
+- 1: `profile.css - Standalone Profile & Settings Page (/profile)`
 
 ### `scripts/stress-test-general-assembly.js` (318 lines)
 
@@ -894,10 +904,6 @@ resolves to a window instead of a full read.
 - 23: `newPage()` | 37: `student()` | 49: `activeView()`
 - 50: `activeNav()` | 51: `activeTabs()` | 52: `click()`
 - 201: `tinyText()` | 218: `officer()`
-
-### `client/styles/profile.css` (304 lines)
-
-- 1: `profile.css - Standalone Profile & Settings Page (/profile)`
 
 ## Entry Points
 

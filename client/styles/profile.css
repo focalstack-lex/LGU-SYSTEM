@@ -230,16 +230,33 @@
 }
 
 .prof-field input,
-.prof-field select {
+.prof-field select,
+.prof-field textarea {
   width: 100%;
   min-height: 42px;
   padding: 0.55rem 0.8rem;
   font-size: 1rem;
+  font-family: var(--font-ui);
   color: var(--text-primary);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   box-sizing: border-box;
+}
+
+.prof-panel-note a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.prof-panel-note code {
+  font-family: var(--font-data);
+  font-size: 0.84rem;
+  color: var(--text-primary);
+  background: var(--surface);
+  padding: 0.15rem 0.4rem;
+  border-radius: var(--radius-sm);
 }
 
 .prof-field input:disabled,
