@@ -3,7 +3,7 @@
   "short_name": "COE Student Portal",
   "description": "Real-time financial transparency dashboard for College of Engineering LGU funds, events, and expenditures.",
   "id": "./",
-  "start_url": "./?source=pwa",
+  "start_url": "./portal?source=pwa",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",

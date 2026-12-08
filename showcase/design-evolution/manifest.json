@@ -1,0 +1,270 @@
+[
+  {
+    "id": "01",
+    "commit": "d33152e",
+    "slug": "initial-commit",
+    "title": "Initial commit",
+    "note": "First working build of the COE Budget Transparency System.",
+    "date": "2026-05-11",
+    "dir": "01-initial-commit",
+    "shots": [
+      "login-desktop.png",
+      "login-mobile.png",
+      "dashboard-desktop.png",
+      "events-desktop.png",
+      "transactions-desktop.png",
+      "reports-desktop.png",
+      "dashboard-mobile.png",
+      "transactions-mobile.png"
+    ]
+  },
+  {
+    "id": "02",
+    "commit": "f076515",
+    "slug": "logo-and-lucide-icons",
+    "title": "Official logo and Lucide icons",
+    "note": "Emojis replaced with Lucide SVG icons, real COE logo, mobile bottom navigation.",
+    "date": "2026-05-12",
+    "dir": "02-logo-and-lucide-icons",
+    "shots": [
+      "login-desktop.png",
+      "login-mobile.png",
+      "dashboard-desktop.png",
+      "events-desktop.png",
+      "transactions-desktop.png",
+      "reports-desktop.png",
+      "dashboard-mobile.png",
+      "transactions-mobile.png"
+    ]
+  },
+  {
+    "id": "03",
+    "commit": "9b0d862",
+    "slug": "glassmorphism-theme-switcher",
+    "title": "Glassmorphism and theme switcher",
+    "note": "Light and dark modes, splash screen, card ledger on mobile, glass search bar.",
+    "date": "2026-05-13",
+    "dir": "03-glassmorphism-theme-switcher",
+    "shots": [
+      "login-desktop.png",
+      "login-mobile.png",
+      "dashboard-desktop.png",
+      "events-desktop.png",
+      "transactions-desktop.png",
+      "reports-desktop.png",
+      "dashboard-mobile.png",
+      "transactions-mobile.png"
+    ]
+  },
+  {
+    "id": "04",
+    "commit": "9eaedba",
+    "slug": "foundation-modernization",
+    "title": "Foundation modernization",
+    "note": "Typography, semantic colors and layout density pass.",
+    "date": "2026-05-25",
+    "dir": "04-foundation-modernization",
+    "shots": [
+      "login-desktop.png",
+      "login-mobile.png",
+      "dashboard-desktop.png",
+      "events-desktop.png",
+      "transactions-desktop.png",
+      "reports-desktop.png",
+      "dashboard-mobile.png",
+      "transactions-mobile.png"
+    ]
+  },
+  {
+    "id": "05",
+    "commit": "b8e7455",
+    "slug": "institutional-portal-login",
+    "title": "Institutional portal login",
+    "note": "Split login with Google SSO first, app made permanently dark.",
+    "date": "2026-08-19",
+    "dir": "05-institutional-portal-login",
+    "shots": [
+      "login-desktop.png",
+      "login-mobile.png",
+      "dashboard-desktop.png",
+      "events-desktop.png",
+      "transactions-desktop.png",
+      "reports-desktop.png",
+      "dashboard-mobile.png",
+      "transactions-mobile.png"
+    ]
+  },
+  {
+    "id": "06",
+    "commit": "abd2b2e",
+    "slug": "graphite-steel-orange",
+    "title": "Graphite, steel blue and engineering orange",
+    "note": "New palette and Icon Park outline icons.",
+    "date": "2026-08-20",
+    "dir": "06-graphite-steel-orange",
+    "shots": [
+      "login-desktop.png",
+      "login-mobile.png",
+      "dashboard-desktop.png",
+      "events-desktop.png",
+      "transactions-desktop.png",
+      "reports-desktop.png",
+      "dashboard-mobile.png",
+      "transactions-mobile.png"
+    ]
+  },
+  {
+    "id": "07",
+    "commit": "f5cc4cc",
+    "slug": "visual-hierarchy-overhaul",
+    "title": "Visual hierarchy overhaul",
+    "note": "Card polish, five-tab mobile navigation with a More sheet, auto-hiding floating nav.",
+    "approvedRequest": true,
+    "date": "2026-09-02",
+    "dir": "07-visual-hierarchy-overhaul",
+    "shots": [
+      "login-desktop.png",
+      "login-mobile.png",
+      "dashboard-desktop.png",
+      "events-desktop.png",
+      "transactions-desktop.png",
+      "reports-desktop.png",
+      "dashboard-mobile.png",
+      "transactions-mobile.png"
+    ]
+  },
+  {
+    "id": "08",
+    "commit": "66ff86a",
+    "slug": "electric-orange-gradient",
+    "title": "Electric orange gradient",
+    "note": "Vibrant gradient accent with luminous styling.",
+    "date": "2026-09-03",
+    "dir": "08-electric-orange-gradient",
+    "shots": [
+      "login-desktop.png",
+      "login-mobile.png",
+      "dashboard-desktop.png",
+      "events-desktop.png",
+      "transactions-desktop.png",
+      "reports-desktop.png",
+      "dashboard-mobile.png",
+      "transactions-mobile.png"
+    ]
+  },
+  {
+    "id": "09",
+    "commit": "18d17c9",
+    "slug": "flat-charcoal-coral",
+    "title": "Flat charcoal and coral",
+    "note": "Gradients removed: flat dark charcoal surfaces with a coral accent.",
+    "theme": "dark",
+    "date": "2026-09-08",
+    "dir": "09-flat-charcoal-coral",
+    "shots": [
+      "login-desktop.png",
+      "login-mobile.png",
+      "dashboard-desktop.png",
+      "events-desktop.png",
+      "transactions-desktop.png",
+      "reports-desktop.png",
+      "dashboard-mobile.png",
+      "transactions-mobile.png"
+    ]
+  },
+  {
+    "id": "10",
+    "commit": "32b0b7d",
+    "slug": "dashboard-redesign-polish",
+    "title": "Dashboard redesign polish",
+    "note": "Financial summary hierarchy, minimalist announcements feed.",
+    "date": "2026-09-09",
+    "dir": "10-dashboard-redesign-polish",
+    "shots": [
+      "login-desktop.png",
+      "login-mobile.png",
+      "dashboard-desktop.png",
+      "events-desktop.png",
+      "transactions-desktop.png",
+      "reports-desktop.png",
+      "dashboard-mobile.png",
+      "transactions-mobile.png"
+    ]
+  },
+  {
+    "id": "11",
+    "commit": "d4aa379",
+    "slug": "smoothness-and-skeletons",
+    "title": "Smoothness and skeletons",
+    "note": "View transitions, spring physics and a matching loading skeleton.",
+    "date": "2026-09-24",
+    "dir": "11-smoothness-and-skeletons",
+    "shots": [
+      "login-desktop.png",
+      "login-mobile.png",
+      "dashboard-desktop.png",
+      "events-desktop.png",
+      "transactions-desktop.png",
+      "reports-desktop.png",
+      "dashboard-mobile.png",
+      "transactions-mobile.png"
+    ]
+  },
+  {
+    "id": "12",
+    "commit": "20e81ad",
+    "slug": "soft-coral-palette",
+    "title": "Soft coral palette",
+    "note": "Lower intensity palette that is easier on the eyes.",
+    "date": "2026-09-28",
+    "dir": "12-soft-coral-palette",
+    "shots": [
+      "login-desktop.png",
+      "login-mobile.png",
+      "dashboard-desktop.png",
+      "events-desktop.png",
+      "transactions-desktop.png",
+      "reports-desktop.png",
+      "dashboard-mobile.png",
+      "transactions-mobile.png"
+    ]
+  },
+  {
+    "id": "13",
+    "commit": "3ecb2e8",
+    "slug": "nav-consolidation",
+    "title": "Navigation consolidation",
+    "note": "Five sidebar entries with pill tabs, one button family.",
+    "date": "2026-10-06",
+    "dir": "13-nav-consolidation",
+    "shots": [
+      "login-desktop.png",
+      "login-mobile.png",
+      "dashboard-desktop.png",
+      "events-desktop.png",
+      "transactions-desktop.png",
+      "reports-desktop.png",
+      "dashboard-mobile.png",
+      "transactions-mobile.png"
+    ]
+  },
+  {
+    "id": "14",
+    "commit": "9fad918",
+    "slug": "present",
+    "title": "Present",
+    "note": "Color audit applied: one grey family, accent as information.",
+    "date": "2026-10-09",
+    "dir": "14-present",
+    "shots": [
+      "login-desktop.png",
+      "login-mobile.png",
+      "dashboard-desktop.png",
+      "events-desktop.png",
+      "transactions-desktop.png",
+      "reports-desktop.png",
+      "dashboard-mobile.png",
+      "transactions-mobile.png"
+    ]
+  }
+]

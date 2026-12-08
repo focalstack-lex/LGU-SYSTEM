@@ -1,7 +1,7 @@
 <!-- code-map
-generated: 2026-12-07T09:14:38.449Z
-commit: 1758308
-fingerprint: bc2cf4de8df3e58d
+generated: 2026-12-08T09:46:31.219Z
+commit: fc3cdc5
+fingerprint: c7c991fcf197af3b
 -->
 # Code Map (Agent Navigation)
 
@@ -14,25 +14,25 @@ disagree, the code wins and the map is regenerated.
 
 ## Summary
 
-- Files indexed: 207
-- Total lines indexed: 56,460
-- Anchor index emitted for files over 300 lines: 41
+- Files indexed: 219
+- Total lines indexed: 58,558
+- Anchor index emitted for files over 300 lines: 44
 
 ### Areas
 
 | Area | Files | Lines |
 |---|---:|---:|
 | `.` | 2 | 2,221 |
-| `client` | 8 | 3,620 |
+| `client` | 11 | 3,945 |
 | `client/feedback` | 2 | 227 |
-| `client/js` | 32 | 13,730 |
-| `client/js/entry` | 8 | 89 |
+| `client/js` | 35 | 14,510 |
+| `client/js/entry` | 11 | 102 |
 | `client/js/faculty` | 1 | 489 |
 | `client/js/officer` | 2 | 3,346 |
-| `client/styles` | 8 | 15,300 |
+| `client/styles` | 11 | 16,273 |
 | `electron` | 3 | 358 |
-| `scripts` | 74 | 8,062 |
-| `server` | 1 | 253 |
+| `scripts` | 74 | 8,065 |
+| `server` | 1 | 257 |
 | `server/lib` | 8 | 731 |
 | `server/middleware` | 2 | 122 |
 | `server/routes` | 13 | 4,401 |
@@ -52,14 +52,17 @@ disagree, the code wins and the map is regenerated.
 
 | File | Lines | Purpose |
 |---|---:|---|
-| `index.html` | 1757 | Index |
+| `index.html` | 1768 | Index |
 | `officer.html` | 1153 | Officer |
 | `cv-builder.html` | 217 | Cv Builder |
-| `vite.config.mjs` | 121 | Frontend build |
+| `landing.html` | 154 | Landing |
+| `vite.config.mjs` | 124 | Frontend build |
+| `legal.html` | 120 | Legal |
 | `sw.js` | 113 | PWA Service Worker (app shell only) |
 | `cv-verify.html` | 103 | Cv Verify |
 | `faculty.html` | 103 | Faculty |
 | `transparency.html` | 53 | Transparency |
+| `profile.html` | 37 | Profile |
 
 ## client/feedback
 
@@ -79,6 +82,7 @@ disagree, the code wins and the map is regenerated.
 | `cv-builder.js` | 883 | College of Engineering CV Builder |
 | `enrollment.js` | 716 | Student Enrollment Verification (Phase B). |
 | `api.js` | 699 | API Helper Module with SWR Pre-Caching |
+| `profile-page.js` | 655 | Standalone Profile & Settings Page (/profile) |
 | `ui.js` | 623 | Shared UI Utilities |
 | `profile.js` | 614 | User Account Profile & Settings Controller |
 | `reports.js` | 534 | client/js/reports.js - Phase 3 Reporting |
@@ -101,7 +105,9 @@ disagree, the code wins and the map is regenerated.
 | `swr-cache.js` | 139 | Swr Cache |
 | `updates.js` | 106 | Announcements and Notifications pages (student portal) |
 | `cv-verify.js` | 81 | Public Credential Verification View |
+| `landing.js` | 73 | Public Landing Hub Controller |
 | `config.js` | 57 | Supabase Client Configuration |
+| `legal.js` | 52 | Static Legal Page Theme Controller |
 | `sw-register.js` | 15 | Progressive Web App Service Worker Registration |
 | `init-theme.js` | 14 | Instant Theme Initialization |
 
@@ -114,9 +120,12 @@ disagree, the code wins and the map is regenerated.
 | `faculty.js` | 9 | Faculty |
 | `cv-builder.js` | 8 | Cv Builder |
 | `transparency.js` | 8 | Transparency |
+| `profile.js` | 7 | Profile |
 | `feedback-view.js` | 6 | Feedback View |
 | `feedback.js` | 6 | Feedback |
 | `cv-verify.js` | 5 | Cv Verify |
+| `landing.js` | 3 | Landing |
+| `legal.js` | 3 | Legal |
 
 ## client/js/faculty
 
@@ -140,7 +149,10 @@ disagree, the code wins and the map is regenerated.
 | `ai.css` | 1632 | Grizz - COE Bear AI Assistant Styles |
 | `cv-builder.css` | 567 | College of Engineering CV Builder |
 | `extension-shell.css` | 421 | Shared Standalone Extension Shell |
+| `landing.css` | 402 | Public Landing Hub (/) |
 | `transparency.css` | 352 | Public Transparency Extension |
+| `profile.css` | 304 | Standalone Profile & Settings Page (/profile) |
+| `legal.css` | 267 | Static Legal, Privacy, Terms & Accessibility Page (/legal) |
 | `feedback.css` | 265 | /feedback standalone portal |
 | `feedback-view.css` | 178 | developer-only feedback viewer |
 
@@ -176,8 +188,8 @@ disagree, the code wins and the map is regenerated.
 | `verify-mobile-claims.mjs` | 157 | Verify Mobile Claims |
 | `verify-smoothness.mjs` | 156 | Verify Smoothness |
 | `deep-qa-security-suite.js` | 152 | Deep Qa Security Suite |
+| `verify-contrast.mjs` | 143 | Verify Contrast |
 | `test-staging-security-controls.mjs` | 142 | scripts/test-staging-security-controls.mjs |
-| `verify-contrast.mjs` | 140 | Verify Contrast |
 | `smoke-test-component-outcomes.js` | 130 | Smoke Test Component Outcomes |
 | `smoke-test-component-outcomes-client.js` | 125 | Smoke Test Component Outcomes Client |
 | `capture-presentation-shots.mjs` | 124 | capture-presentation-shots.mjs |
@@ -235,7 +247,7 @@ disagree, the code wins and the map is regenerated.
 
 | File | Lines | Purpose |
 |---|---:|---|
-| `index.js` | 253 | Index |
+| `index.js` | 257 | Index |
 
 ## server/lib
 
@@ -407,7 +419,7 @@ resolves to a window instead of a full read.
 
 - 2140: `main()` | 2160: `stale()`
 
-### `client/index.html` (1757 lines)
+### `client/index.html` (1768 lines)
 
 - 32: `#auth-screen` | 54: `#login-form` | 60: `#google-login-btn`
 - 77: `#login-email` | 83: `#forgot-password-btn` | 86: `#login-password`
@@ -427,86 +439,87 @@ resolves to a window instead of a full read.
 - 308: `#nav-dashboard` | 311: `#nav-money` | 314: `#nav-events`
 - 317: `#nav-updates` | 320: `#nav-academics` | 323: `#nav-executive-portal`
 - 326: `#nav-admin` | 332: `#user-pill` | 333: `#user-avatar`
-- 335: `#user-name` | 336: `#user-role` | 340: `#sidebar-transparency-link`
-- 341: `#sidebar-feedback-link` | 342: `#theme-toggle-btn` | 343: `#theme-icon`
-- 345: `#profile-settings-btn` | 346: `#logout-btn` | 352: `#main-content`
-- 353: `#offline-banner` | 359: `#view-dashboard` | 377: `#stat-balance`
-- 379: `#pop-balance` | 390: `#stat-income` | 391: `#stat-income-month`
-- 393: `#pop-income` | 402: `#stat-expense` | 403: `#stat-expense-month`
-- 405: `#pop-expense` | 415: `#stat-next-event` | 416: `#stat-next-event-date`
-- 420: `#dashboard-stats-state` | 427: `#announcements-view-all` | 429: `#announcement-list`
-- 436: `#recent-tx-view-all` | 438: `#recent-tx-list` | 446: `#view-announcements`
-- 458: `#announcements-full-list` | 465: `#view-notifications` | 477: `#notifications-full-list`
-- 484: `#view-events` | 488: `#create-event-btn` | 493: `#events-search`
-- 495: `#events-sort` | 504: `#events-filter-tabs` | 510: `#events-grid`
-- 516: `#view-event-detail` | 518: `#back-to-events` | 520: `#event-detail-content`
-- 524: `#view-transactions` | 533: `#tx-overbudget-alert` | 539: `#tx-search`
-- 542: `#filter-type` | 549: `#filter-event` | 563: `#tx-table-body`
-- 568: `#tx-mobile-cards` | 569: `#tx-pagination` | 570: `#tx-page-info`
-- 572: `#tx-prev-btn` | 573: `#tx-next-btn` | 579: `#view-income`
-- 596: `#income-state` | 597: `#income-table-wrapper` | 604: `#income-table-body`
-- 609: `#income-mobile-cards` | 613: `#add-income-panel` | 615: `#add-income-form`
-- 618: `#inc-type` | 626: `#inc-desc` | 631: `#inc-amount`
-- 635: `#inc-date` | 640: `#inc-receipt` | 642: `#inc-error`
-- 643: `#inc-submit` | 652: `#view-reports` | 664: `#reports-range-filter`
-- 672: `#reports-content` | 678: `#view-units` | 692: `#units-program`
-- 697: `#units-program-lock` | 704: `#units-progress-card` | 707: `#units-progress-pct`
-- 710: `#units-progress-progress` | 711: `#units-progress-fill` | 713: `#units-progress-caption`
-- 716: `#units-completed` | 720: `#units-total` | 724: `#units-cohort`
-- 726: `#units-cohort-year` | 730: `#units-filter-tabs-wrapper` | 731: `#units-tab-slider`
-- 738: `#units-download-pdf` | 745: `#units-checklist` | 752: `#view-enrollment`
-- 768: `#enrollment-journey-card` | 770: `#enrollment-journey-track` | 771: `#enrollment-status-body`
-- 772: `#enrollment-action-area` | 778: `#enrollment-draft-card` | 780: `#enrollment-term-line`
-- 781: `#enrollment-items` | 782: `#enrollment-locked-note` | 783: `#enrollment-error`
-- 786: `#enrollment-eligible-card` | 794: `#enrollment-sem-select` | 798: `#enrollment-year-select`
-- 801: `#enrollment-eligible-list` | 810: `#view-admin` | 828: `#admin-tab-create`
-- 834: `#add-event-form` | 838: `#ev-name` | 842: `#ev-status`
-- 853: `#ev-funding-source` | 859: `#ev-budget` | 860: `#ev-budget-hint`
-- 861: `#ev-avail-bal` | 866: `#ev-date` | 871: `#ev-description`
-- 873: `#ev-error` | 874: `#submit-ev-btn` | 881: `#add-tx-form`
-- 885: `#tx-event-id` | 891: `#tx-type` | 901: `#tx-balance-indicator`
-- 902: `#tx-amount` | 906: `#tx-date` | 911: `#tx-desc`
-- 915: `#tx-donor` | 920: `#tx-add-receipt` | 923: `#tx-receipt-chip`
-- 925: `#tx-receipt-chip-text` | 926: `#tx-receipt-remove` | 931: `#fund-source-group`
-- 933: `#tx-use-allocation` | 938: `#tx-error` | 939: `#submit-tx-btn`
-- 946: `#add-announce-form` | 949: `#announce-title` | 953: `#announce-body`
-- 955: `#announce-error` | 964: `#bulk-import-form` | 967: `#bulk-event-id`
-- 973: `#bulk-csv-file` | 975: `#bulk-error` | 977: `#download-csv-template`
-- 978: `#submit-bulk-btn` | 987: `#admin-tab-transfer` | 993: `#transfer-form`
-- 996: `#transfer-from` | 1000: `#transfer-to` | 1004: `#transfer-amount`
-- 1008: `#transfer-reason` | 1010: `#transfer-error` | 1012: `#transfer-preview`
-- 1014: `#tp-from` | 1016: `#tp-from-val` | 1019: `#tp-to`
-- 1021: `#tp-to-val` | 1026: `#submit-transfer-btn` | 1032: `#admin-tab-events`
-- 1038: `#edit-event-form` | 1041: `#me-select` | 1048: `#me-name`
-- 1052: `#me-status` | 1063: `#me-budget` | 1067: `#me-date`
-- 1072: `#me-description` | 1074: `#me-error` | 1076: `#me-save-btn`
-- 1077: `#me-complete-btn` | 1078: `#me-archive-btn` | 1085: `#admin-tab-users`
-- 1090: `#admin-tab-audit` | 1099: `#units-modal` | 1101: `#units-modal-title`
-- 1102: `#units-modal-subject` | 1106: `#units-sy` | 1110: `#units-sem`
-- 1119: `#units-status` | 1129: `#units-grade` | 1134: `#units-schedule`
-- 1138: `#units-instructor` | 1141: `#units-modal-error` | 1143: `#units-modal-cancel`
-- 1144: `#units-modal-save` | 1150: `#units-current-modal` | 1155: `#units-current-modal-term`
-- 1157: `#units-current-modal-units` | 1159: `#units-current-modal-body` | 1161: `#units-current-modal-close`
-- 1167: `#ursa-launcher-btn` | 1178: `#ursa-overlay` | 1179: `#ursa-drawer`
-- 1194: `#ursa-theme-btn` | 1195: `#ursa-theme-icon` | 1197: `#ursa-clear-btn`
-- 1200: `#ursa-close-btn` | 1207: `#ursa-body` | 1208: `#ursa-chat-stream`
-- 1227: `#ursa-tab-academic` | 1231: `#ursa-tab-financial` | 1235: `#ursa-tab-guide`
-- 1240: `#ursa-prompts-list` | 1248: `#bottom-nav` | 1265: `#bottom-nav-more-btn`
-- 1274: `#mobile-more-sheet-backdrop` | 1275: `#mobile-more-sheet` | 1276: `#mobile-sheet-drag-handle`
-- 1285: `#mobile-sheet-close-btn` | 1295: `#bottom-nav-announcements` | 1305: `#bottom-nav-notifications`
-- 1322: `#bottom-nav-executive-portal` | 1333: `#bottom-nav-admin` | 1344: `#mobile-sheet-profile-trigger`
-- 1354: `#bottom-nav-transparency` | 1364: `#bottom-nav-feedback` | 1380: `#toast`
-- 1381: `#toast-icon` | 1382: `#toast-message` | 1389: `#splash-screen`
-- 1606: `#profile-modal-overlay` | 1607: `#profile-modal` | 1612: `#avatar-hero-wrap`
-- 1613: `#profile-modal-avatar` | 1620: `#profile-modal-title` | 1621: `#profile-role-display`
-- 1623: `#profile-modal-email` | 1626: `#profile-modal-close` | 1632: `#avatar-picker-section`
-- 1638: `#avatar-picker-toggle` | 1640: `#avatar-cat-tabs` | 1649: `#avatar-gallery-track`
-- 1661: `#profile-tab-general` | 1662: `#profile-general-form` | 1665: `#profile-name-input`
-- 1672: `#profile-course-select` | 1682: `#profile-year-select` | 1692: `#profile-lock-note`
-- 1700: `#profile-enrollment-year` | 1704: `#profile-reset-avatar-btn` | 1710: `#profile-general-feedback`
-- 1713: `#profile-cancel-btn` | 1714: `#profile-save-general-btn` | 1722: `#profile-tab-security`
-- 1723: `#profile-security-form` | 1728: `#profile-security-email` | 1734: `#profile-new-password`
-- 1739: `#profile-confirm-password` | 1742: `#profile-security-feedback` | 1745: `#profile-save-security-btn`
+- 335: `#user-name` | 336: `#user-role` | 340: `#sidebar-profile-page-link`
+- 341: `#sidebar-transparency-link` | 342: `#sidebar-feedback-link` | 343: `#theme-toggle-btn`
+- 344: `#theme-icon` | 346: `#profile-settings-btn` | 347: `#logout-btn`
+- 353: `#main-content` | 354: `#offline-banner` | 360: `#view-dashboard`
+- 378: `#stat-balance` | 380: `#pop-balance` | 391: `#stat-income`
+- 392: `#stat-income-month` | 394: `#pop-income` | 403: `#stat-expense`
+- 404: `#stat-expense-month` | 406: `#pop-expense` | 416: `#stat-next-event`
+- 417: `#stat-next-event-date` | 421: `#dashboard-stats-state` | 428: `#announcements-view-all`
+- 430: `#announcement-list` | 437: `#recent-tx-view-all` | 439: `#recent-tx-list`
+- 447: `#view-announcements` | 459: `#announcements-full-list` | 466: `#view-notifications`
+- 478: `#notifications-full-list` | 485: `#view-events` | 489: `#create-event-btn`
+- 494: `#events-search` | 496: `#events-sort` | 505: `#events-filter-tabs`
+- 511: `#events-grid` | 517: `#view-event-detail` | 519: `#back-to-events`
+- 521: `#event-detail-content` | 525: `#view-transactions` | 534: `#tx-overbudget-alert`
+- 540: `#tx-search` | 543: `#filter-type` | 550: `#filter-event`
+- 564: `#tx-table-body` | 569: `#tx-mobile-cards` | 570: `#tx-pagination`
+- 571: `#tx-page-info` | 573: `#tx-prev-btn` | 574: `#tx-next-btn`
+- 580: `#view-income` | 597: `#income-state` | 598: `#income-table-wrapper`
+- 605: `#income-table-body` | 610: `#income-mobile-cards` | 614: `#add-income-panel`
+- 616: `#add-income-form` | 619: `#inc-type` | 627: `#inc-desc`
+- 632: `#inc-amount` | 636: `#inc-date` | 641: `#inc-receipt`
+- 643: `#inc-error` | 644: `#inc-submit` | 653: `#view-reports`
+- 665: `#reports-range-filter` | 673: `#reports-content` | 679: `#view-units`
+- 693: `#units-program` | 698: `#units-program-lock` | 705: `#units-progress-card`
+- 708: `#units-progress-pct` | 711: `#units-progress-progress` | 712: `#units-progress-fill`
+- 714: `#units-progress-caption` | 717: `#units-completed` | 721: `#units-total`
+- 725: `#units-cohort` | 727: `#units-cohort-year` | 731: `#units-filter-tabs-wrapper`
+- 732: `#units-tab-slider` | 739: `#units-download-pdf` | 746: `#units-checklist`
+- 753: `#view-enrollment` | 769: `#enrollment-journey-card` | 771: `#enrollment-journey-track`
+- 772: `#enrollment-status-body` | 773: `#enrollment-action-area` | 779: `#enrollment-draft-card`
+- 781: `#enrollment-term-line` | 782: `#enrollment-items` | 783: `#enrollment-locked-note`
+- 784: `#enrollment-error` | 787: `#enrollment-eligible-card` | 795: `#enrollment-sem-select`
+- 799: `#enrollment-year-select` | 802: `#enrollment-eligible-list` | 811: `#view-admin`
+- 829: `#admin-tab-create` | 835: `#add-event-form` | 839: `#ev-name`
+- 843: `#ev-status` | 854: `#ev-funding-source` | 860: `#ev-budget`
+- 861: `#ev-budget-hint` | 862: `#ev-avail-bal` | 867: `#ev-date`
+- 872: `#ev-description` | 874: `#ev-error` | 875: `#submit-ev-btn`
+- 882: `#add-tx-form` | 886: `#tx-event-id` | 892: `#tx-type`
+- 902: `#tx-balance-indicator` | 903: `#tx-amount` | 907: `#tx-date`
+- 912: `#tx-desc` | 916: `#tx-donor` | 921: `#tx-add-receipt`
+- 924: `#tx-receipt-chip` | 926: `#tx-receipt-chip-text` | 927: `#tx-receipt-remove`
+- 932: `#fund-source-group` | 934: `#tx-use-allocation` | 939: `#tx-error`
+- 940: `#submit-tx-btn` | 947: `#add-announce-form` | 950: `#announce-title`
+- 954: `#announce-body` | 956: `#announce-error` | 965: `#bulk-import-form`
+- 968: `#bulk-event-id` | 974: `#bulk-csv-file` | 976: `#bulk-error`
+- 978: `#download-csv-template` | 979: `#submit-bulk-btn` | 988: `#admin-tab-transfer`
+- 994: `#transfer-form` | 997: `#transfer-from` | 1001: `#transfer-to`
+- 1005: `#transfer-amount` | 1009: `#transfer-reason` | 1011: `#transfer-error`
+- 1013: `#transfer-preview` | 1015: `#tp-from` | 1017: `#tp-from-val`
+- 1020: `#tp-to` | 1022: `#tp-to-val` | 1027: `#submit-transfer-btn`
+- 1033: `#admin-tab-events` | 1039: `#edit-event-form` | 1042: `#me-select`
+- 1049: `#me-name` | 1053: `#me-status` | 1064: `#me-budget`
+- 1068: `#me-date` | 1073: `#me-description` | 1075: `#me-error`
+- 1077: `#me-save-btn` | 1078: `#me-complete-btn` | 1079: `#me-archive-btn`
+- 1086: `#admin-tab-users` | 1091: `#admin-tab-audit` | 1100: `#units-modal`
+- 1102: `#units-modal-title` | 1103: `#units-modal-subject` | 1107: `#units-sy`
+- 1111: `#units-sem` | 1120: `#units-status` | 1130: `#units-grade`
+- 1135: `#units-schedule` | 1139: `#units-instructor` | 1142: `#units-modal-error`
+- 1144: `#units-modal-cancel` | 1145: `#units-modal-save` | 1151: `#units-current-modal`
+- 1156: `#units-current-modal-term` | 1158: `#units-current-modal-units` | 1160: `#units-current-modal-body`
+- 1162: `#units-current-modal-close` | 1168: `#ursa-launcher-btn` | 1179: `#ursa-overlay`
+- 1180: `#ursa-drawer` | 1195: `#ursa-theme-btn` | 1196: `#ursa-theme-icon`
+- 1198: `#ursa-clear-btn` | 1201: `#ursa-close-btn` | 1208: `#ursa-body`
+- 1209: `#ursa-chat-stream` | 1228: `#ursa-tab-academic` | 1232: `#ursa-tab-financial`
+- 1236: `#ursa-tab-guide` | 1241: `#ursa-prompts-list` | 1249: `#bottom-nav`
+- 1266: `#bottom-nav-more-btn` | 1275: `#mobile-more-sheet-backdrop` | 1276: `#mobile-more-sheet`
+- 1277: `#mobile-sheet-drag-handle` | 1286: `#mobile-sheet-close-btn` | 1296: `#bottom-nav-announcements`
+- 1306: `#bottom-nav-notifications` | 1323: `#bottom-nav-executive-portal` | 1334: `#bottom-nav-admin`
+- 1345: `#mobile-sheet-profile-trigger` | 1355: `#bottom-nav-profile-page` | 1365: `#bottom-nav-transparency`
+- 1375: `#bottom-nav-feedback` | 1391: `#toast` | 1392: `#toast-icon`
+- 1393: `#toast-message` | 1400: `#splash-screen` | 1617: `#profile-modal-overlay`
+- 1618: `#profile-modal` | 1623: `#avatar-hero-wrap` | 1624: `#profile-modal-avatar`
+- 1631: `#profile-modal-title` | 1632: `#profile-role-display` | 1634: `#profile-modal-email`
+- 1637: `#profile-modal-close` | 1643: `#avatar-picker-section` | 1649: `#avatar-picker-toggle`
+- 1651: `#avatar-cat-tabs` | 1660: `#avatar-gallery-track` | 1672: `#profile-tab-general`
+- 1673: `#profile-general-form` | 1676: `#profile-name-input` | 1683: `#profile-course-select`
+- 1693: `#profile-year-select` | 1703: `#profile-lock-note` | 1711: `#profile-enrollment-year`
+- 1715: `#profile-reset-avatar-btn` | 1721: `#profile-general-feedback` | 1724: `#profile-cancel-btn`
+- 1725: `#profile-save-general-btn` | 1733: `#profile-tab-security` | 1734: `#profile-security-form`
+- 1739: `#profile-security-email` | 1745: `#profile-new-password` | 1750: `#profile-confirm-password`
+- 1753: `#profile-security-feedback` | 1756: `#profile-save-security-btn`
 
 ### `client/styles/ai.css` (1632 lines)
 
@@ -693,6 +706,14 @@ resolves to a window instead of a full read.
 - 95: `bgFetch()` | 120: `fetchPromise()` | 244: `request()`
 - 249: `prefetchAll()` | 442: `email()`
 
+### `client/js/profile-page.js` (655 lines)
+
+- 7: `ProfilePage()` | 9: `S()` | 42: `computeEnrollmentYear()`
+- 48: `avatarMarkup()` | 53: `ch()` | 57: `setDirty()`
+- 63: `checkDirty()` | 69: `changed()` | 79: `roleRowsHtml()`
+- 164: `renderProfile()` | 414: `bindRenderedEvents()` | 587: `load()`
+- 605: `init()`
+
 ### `client/js/ui.js` (623 lines)
 
 - 5: `UI()` | 17: `groupOf()` | 21: `showView()`
@@ -820,6 +841,10 @@ resolves to a window instead of a full read.
 - 228: `renderEmpty()` | 232: `renderError()` | 237: `toast()`
 - 257: `initAuthGate()` | 284: `showGate()` | 362: `handleSession()`
 
+### `client/styles/landing.css` (402 lines)
+
+- 1: `landing.css - Public Landing Hub (/)`
+
 ### `client/js/transactions.js` (393 lines)
 
 - 5: `Transactions()` | 14: `load()` | 25: `fetchPage()`
@@ -869,6 +894,10 @@ resolves to a window instead of a full read.
 - 23: `newPage()` | 37: `student()` | 49: `activeView()`
 - 50: `activeNav()` | 51: `activeTabs()` | 52: `click()`
 - 201: `tinyText()` | 218: `officer()`
+
+### `client/styles/profile.css` (304 lines)
+
+- 1: `profile.css - Standalone Profile & Settings Page (/profile)`
 
 ## Entry Points
 

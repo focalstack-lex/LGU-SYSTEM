@@ -28,12 +28,15 @@ const outDir = resolve(root, 'dist');
 const STATIC_COPIES = ['assets', 'vendor', 'manifest.json', 'robots.txt', 'js/init-theme.js'];
 
 const PAGES = {
+  landing: 'landing.html',
   index: 'index.html',
   officer: 'officer.html',
   faculty: 'faculty.html',
   'cv-builder': 'cv-builder.html',
   'cv-verify': 'cv-verify.html',
   transparency: 'transparency.html',
+  profile: 'profile.html',
+  legal: 'legal.html',
   feedback: 'feedback/index.html',
   'feedback-view': 'feedback/view/index.html',
 };

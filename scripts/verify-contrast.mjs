@@ -14,11 +14,14 @@ const SUBJECTS = [];
 for (let y = 1; y <= 4; y++) for (let k = 1; k <= 4; k++) SUBJECTS.push({ id: `s${y}${k}`, code: `CPE ${y}${k}`, title: `Subject ${y}.${k}`, units: 3, year_level: y, semester: 1 + (k % 2) });
 
 const PAGES = [
-  { name: 'login', url: '/', views: [], noSession: true },
-  { name: 'student', url: '/', views: ['dashboard', 'events', 'transactions', 'income', 'reports', 'units', 'enrollment', 'admin'] },
+  { name: 'landing', url: '/', views: [], noSession: true },
+  { name: 'login', url: '/portal', views: [], noSession: true },
+  { name: 'student', url: '/portal', views: ['dashboard', 'events', 'transactions', 'income', 'reports', 'units', 'enrollment', 'admin'] },
   { name: 'officer', url: '/officer.html', views: null },
   { name: 'feedback', url: '/feedback/', views: [], noSession: true },
   { name: 'transparency', url: '/transparency', views: [] },
+  { name: 'profile', url: '/profile', views: [] },
+  { name: 'legal', url: '/legal', views: [], noSession: true },
 ];
 
 // Runs in the page: returns failing text elements in the current viewport

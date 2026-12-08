@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Profile &amp; Settings · College of Engineering</title>
+  <meta name="description" content="Manage your College of Engineering student, faculty, or officer profile, password, theme, and account verification status." />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#141416" />
+  <link rel="icon" type="image/png" href="assets/coe-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles/main.css" />
+  <link rel="stylesheet" href="styles/extension-shell.css" />
+  <link rel="stylesheet" href="styles/profile.css" />
+  <script src="vendor/iconify-icon.min.js"></script>
+  <script src="vendor/icons-bundle.js?v=2"></script>
+  <script src="vendor/supabase.min.js"></script>
+  <script src="js/init-theme.js?v=1.1"></script>
+</head>
+<body class="ext-body prof-body">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <div id="ext-header-mount"></div>
+
+  <main class="ext-main prof-main" id="main-content" tabindex="-1">
+    <div id="prof-root"></div>
+  </main>
+
+  <footer class="ext-footer">
+    College of Engineering Student Council (LGU) · Profile &amp; Settings
+  </footer>
+
+  <script type="module" src="js/entry/profile.js"></script>
+</body>
+</html>

@@ -175,6 +175,8 @@ const BLOCKED_STATIC = /^\/(?:package(?:-lock)?\.json|vite\.config\.mjs|.+\.bak)
 app.use((req, res, next) => (
   BLOCKED_STATIC.test(req.path) ? res.status(404).end() : next()
 ));
+app.get("/", (req, res) => res.sendFile(path.join(clientDir, "landing.html")));
+app.get(["/portal", "/portal/"], (req, res) => res.sendFile(path.join(clientDir, "index.html")));
 app.use(express.static(clientDir));
 
 // Standalone portal pages - static handler can't resolve extensionless
@@ -186,6 +188,8 @@ app.get(["/faculty", "/faculty/"],           (req, res) => res.sendFile(path.joi
 app.get(["/cv-builder", "/cv-builder/"],     (req, res) => res.sendFile(path.join(clientDir, "cv-builder.html")));
 app.get(["/cv-verify", "/cv-verify/"],       (req, res) => res.sendFile(path.join(clientDir, "cv-verify.html")));
 app.get(["/transparency", "/transparency/"], (req, res) => res.sendFile(path.join(clientDir, "transparency.html")));
+app.get(["/profile", "/profile/"],           (req, res) => res.sendFile(path.join(clientDir, "profile.html")));
+app.get(["/legal", "/legal/"],               (req, res) => res.sendFile(path.join(clientDir, "legal.html")));
 
 // =============================================
 // Public Routes
