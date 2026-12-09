@@ -1,7 +1,8 @@
 // =============================================
-// landing.js - Public Landing Hub Controller
-// Static page behavior only: theme toggle and optional localStorage
-// session-hint relabeling for the primary CTA. Does not load Supabase.
+// landing.js - Editorial Landing Hub Controller
+// Static page behavior only: theme toggle, optional localStorage
+// session-hint relabeling, and interactive 5-card fanned deck.
+// Does not load Supabase.
 // =============================================
 
 (function () {
@@ -48,6 +49,59 @@
     return false;
   }
 
+  function initFannedDeck() {
+    const stage = document.getElementById('hub-deck-stage');
+    if (!stage) return;
+    const cards = Array.from(stage.querySelectorAll('.hub-deck-card'));
+    const prevBtn = document.getElementById('hub-deck-prev');
+    const nextBtn = document.getElementById('hub-deck-next');
+    const counter = document.getElementById('hub-deck-counter');
+    if (!cards.length) return;
+
+    const total = cards.length;
+    let activeIndex = 2; // Start with COE Student Council centered
+
+    function renderDeck() {
+      cards.forEach((card, idx) => {
+        let offset = idx - activeIndex;
+        // Wrap around circularly so 2 cards always flank each side
+        if (offset > 2) offset -= total;
+        if (offset < -2) offset += total;
+        card.dataset.offset = String(offset);
+        card.classList.toggle('is-active', offset === 0);
+        card.setAttribute('aria-hidden', offset === 0 ? 'false' : 'true');
+      });
+      if (counter) {
+        counter.textContent = `${activeIndex + 1} / ${total}`;
+      }
+    }
+
+    function step(delta) {
+      activeIndex = (activeIndex + delta + total) % total;
+      renderDeck();
+    }
+
+    cards.forEach((card, idx) => {
+      card.addEventListener('click', (e) => {
+        if (idx !== activeIndex) {
+          e.preventDefault();
+          activeIndex = idx;
+          renderDeck();
+        }
+      });
+    });
+
+    prevBtn?.addEventListener('click', () => step(-1));
+    nextBtn?.addEventListener('click', () => step(1));
+
+    stage.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+    });
+
+    renderDeck();
+  }
+
   function init() {
     applyTheme(getTheme());
 
@@ -62,6 +116,8 @@
     if (primaryCta && hasStoredSessionHint()) {
       primaryCta.textContent = 'Continue to portal';
     }
+
+    initFannedDeck();
   }
 
   if (document.readyState === 'loading') {

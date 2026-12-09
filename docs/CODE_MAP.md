@@ -1,7 +1,7 @@
 <!-- code-map
-generated: 2026-12-08T10:16:52.958Z
-commit: 6cf7cf1
-fingerprint: f8c29d3dacf9560c
+generated: 2026-12-09T05:41:33.616Z
+commit: c0c0a73
+fingerprint: 16d2f424ebbc748a
 -->
 # Code Map (Agent Navigation)
 
@@ -15,7 +15,7 @@ disagree, the code wins and the map is regenerated.
 ## Summary
 
 - Files indexed: 222
-- Total lines indexed: 59,294
+- Total lines indexed: 59,754
 - Anchor index emitted for files over 300 lines: 44
 
 ### Areas
@@ -23,13 +23,13 @@ disagree, the code wins and the map is regenerated.
 | Area | Files | Lines |
 |---|---:|---:|
 | `.` | 2 | 2,221 |
-| `client` | 11 | 3,892 |
+| `client` | 11 | 3,970 |
 | `client/feedback` | 2 | 227 |
-| `client/js` | 35 | 14,858 |
+| `client/js` | 35 | 14,914 |
 | `client/js/entry` | 11 | 102 |
 | `client/js/faculty` | 1 | 489 |
 | `client/js/officer` | 2 | 3,346 |
-| `client/styles` | 12 | 16,538 |
+| `client/styles` | 12 | 16,864 |
 | `electron` | 3 | 358 |
 | `scripts` | 74 | 8,065 |
 | `server` | 1 | 257 |
@@ -54,8 +54,8 @@ disagree, the code wins and the map is regenerated.
 |---|---:|---|
 | `index.html` | 1768 | Index |
 | `officer.html` | 1153 | Officer |
+| `landing.html` | 232 | Landing |
 | `cv-builder.html` | 217 | Cv Builder |
-| `landing.html` | 154 | Landing |
 | `vite.config.mjs` | 124 | Frontend build |
 | `legal.html` | 120 | Legal |
 | `sw.js` | 113 | PWA Service Worker (app shell only) |
@@ -103,9 +103,9 @@ disagree, the code wins and the map is regenerated.
 | `income.js` | 152 | General Income Tracker Module |
 | `roster.js` | 140 | Official CoE Student Roster Validation (Supabase DB-backed) |
 | `swr-cache.js` | 139 | Swr Cache |
+| `landing.js` | 129 | Editorial Landing Hub Controller |
 | `cv-verify.js` | 106 | Shared Career Passport Lookup View |
 | `updates.js` | 106 | Announcements and Notifications pages (student portal) |
-| `landing.js` | 73 | Public Landing Hub Controller |
 | `config.js` | 57 | Supabase Client Configuration |
 | `legal.js` | 52 | Static Legal Page Theme Controller |
 | `sw-register.js` | 15 | Progressive Web App Service Worker Registration |
@@ -147,9 +147,9 @@ disagree, the code wins and the map is regenerated.
 | `main.css` | 9668 | College of Engineering · Official Student Portal · Design System |
 | `officer.css` | 2217 | EXECUTIVE PORTAL - Cohesive Portal Theme |
 | `ai.css` | 1632 | Grizz - COE Bear AI Assistant Styles |
+| `landing.css` | 728 | Editorial Landing Hub (/ & /home) |
 | `cv-builder.css` | 567 | College of Engineering CV Builder |
 | `extension-shell.css` | 421 | Shared Standalone Extension Shell |
-| `landing.css` | 402 | Public Landing Hub (/) |
 | `transparency.css` | 352 | Public Transparency Extension |
 | `profile.css` | 321 | Standalone Profile & Settings Page (/profile) |
 | `legal.css` | 267 | Static Legal, Privacy, Terms & Accessibility Page (/legal) |
@@ -691,6 +691,10 @@ resolves to a window instead of a full read.
 - 745: `showLoadError()` | 764: `loadData()` | 817: `bindEvents()`
 - 857: `init()`
 
+### `client/styles/landing.css` (728 lines)
+
+- 1: `landing.css - Editorial Landing Hub (/ & /home)`
+
 ### `server/routes/units.js` (717 lines)
 
 - 35: `isValidGrade()` | 41: `normalizeGrade()` | 49: `sanitizeOptionalText()`
@@ -853,10 +857,6 @@ resolves to a window instead of a full read.
 - 141: `renderLoading()` | 169: `renderState()` | 191: `actionsHtml()`
 - 228: `renderEmpty()` | 232: `renderError()` | 237: `toast()`
 - 257: `initAuthGate()` | 284: `showGate()` | 362: `handleSession()`
-
-### `client/styles/landing.css` (402 lines)
-
-- 1: `landing.css - Public Landing Hub (/)`
 
 ### `client/js/transactions.js` (393 lines)
 

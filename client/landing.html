@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>College of Engineering · Student Council System</title>
-  <meta name="description" content="Official hub for the College of Engineering Student Council (LGU) financial transparency records, student portal, academic tools, and faculty services." />
+  <meta name="description" content="Official hub for the College of Engineering Student Council (LGU) at Cor Jesu College: engineering programs, financial transparency, student portal, Career Passport, and faculty tools." />
   <meta name="theme-color" content="#141416" />
   <link rel="icon" type="image/png" href="assets/coe-logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles/main.css" />
   <link rel="stylesheet" href="styles/landing.css" />
   <script src="vendor/iconify-icon.min.js"></script>
@@ -26,35 +26,128 @@
       </a>
 
       <nav class="hub-nav" aria-label="Primary">
+        <a href="#programs" class="hub-nav-link">Programs</a>
         <a href="#services" class="hub-nav-link">Services</a>
         <a href="/transparency" class="hub-nav-link">Transparency</a>
         <a href="#about" class="hub-nav-link">About</a>
       </nav>
 
-      <button type="button" class="hub-theme-btn" id="landing-theme-toggle" aria-label="Switch theme" title="Switch theme">
-        <iconify-icon icon="solar:sun-linear" id="landing-theme-icon" aria-hidden="true"></iconify-icon>
-      </button>
+      <div class="hub-header-actions">
+        <button type="button" class="hub-theme-btn" id="landing-theme-toggle" aria-label="Switch theme" title="Switch theme">
+          <iconify-icon icon="solar:sun-linear" id="landing-theme-icon" aria-hidden="true"></iconify-icon>
+        </button>
+        <a href="/portal" class="hub-login-link" id="landing-header-login">
+          <iconify-icon icon="solar:arrow-right-linear" aria-hidden="true"></iconify-icon>
+          <span>Sign In</span>
+        </a>
+      </div>
     </div>
   </header>
 
   <main class="hub-main" id="main-content" tabindex="-1">
-    <section class="hub-hero" aria-labelledby="hub-hero-title">
-      <h1 id="hub-hero-title">College of Engineering Student Council System</h1>
-      <p class="hub-hero-lead">
-        This system tracks Student Council funds, event budgets, academic checklists, and enrollment verification in one place.
-      </p>
-      <p class="hub-hero-sub">
-        It serves College of Engineering students, council officers, and faculty at Cor Jesu College.
-      </p>
-      <div class="hub-hero-actions">
-        <a href="/portal" class="btn btn-primary hub-cta-primary" id="landing-portal-cta">Open student portal</a>
-        <a href="/transparency" class="btn btn-secondary hub-cta-secondary">Open financial transparency</a>
+    <!-- Full-Bleed Editorial Hero with Bear Emblem Background -->
+    <section class="hub-hero-stage" data-theme="dark" aria-labelledby="hub-hero-title">
+      <img src="assets/coe-bear-hero.webp" alt="" class="hub-hero-bg" />
+      <div class="hub-hero-scrim" aria-hidden="true"></div>
+      <div class="hub-hero-inner">
+        <h1 class="hub-hero-title" id="hub-hero-title">
+          Engineering <em class="hub-serif-accent">With Transparency.</em><br />
+          Built for Cor Jesu College.
+        </h1>
+        <p class="hub-hero-lead">
+          Student Council funds, event budgets, academic checklists, and enrollment verification in one official system for College of Engineering students, officers, and faculty.
+        </p>
+        <div class="hub-hero-actions">
+          <a href="/portal" class="btn btn-primary hub-cta-pill" id="landing-portal-cta">Open student portal</a>
+          <a href="/transparency" class="btn btn-secondary hub-cta-pill-secondary">Financial transparency</a>
+        </div>
       </div>
     </section>
 
+    <!-- 5-Card Fanned Showcase: Programs & Council -->
+    <section class="hub-deck-section" id="programs" aria-labelledby="hub-deck-title">
+      <div class="hub-deck-head">
+        <h2 class="hub-deck-title" id="hub-deck-title">
+          Discover <em class="hub-serif-accent">Programs &amp;</em><br />
+          <em class="hub-serif-accent">Council</em> Pillars
+        </h2>
+        <p class="hub-deck-sub">
+          Three engineering disciplines and the Student Council tools that support every semester.
+        </p>
+      </div>
+
+      <div class="hub-deck-stage" id="hub-deck-stage" role="region" aria-roledescription="carousel" aria-label="College of Engineering programs and council pillars">
+        <article class="hub-deck-card" data-index="0" data-offset="-2">
+          <div class="hub-deck-card-top">
+            <span class="hub-deck-icon" aria-hidden="true"><iconify-icon icon="solar:chart-2-linear"></iconify-icon></span>
+            <span class="hub-deck-code">BSCE</span>
+          </div>
+          <h3 class="hub-deck-card-title">BS Civil Engineering</h3>
+          <p class="hub-deck-card-meta">Structural, Geotechnical &amp; Infrastructure</p>
+          <p class="hub-deck-card-desc">Track completed curriculum units, lecture and lab outcomes, and submit semester loads for Program Head verification.</p>
+          <a href="/portal" class="btn btn-secondary hub-deck-btn">Open portal</a>
+        </article>
+
+        <article class="hub-deck-card" data-index="1" data-offset="-1">
+          <div class="hub-deck-card-top">
+            <span class="hub-deck-icon" aria-hidden="true"><iconify-icon icon="solar:widget-2-linear"></iconify-icon></span>
+            <span class="hub-deck-code">BSCoE</span>
+          </div>
+          <h3 class="hub-deck-card-title">BS Computer Engineering</h3>
+          <p class="hub-deck-card-meta">Embedded Systems, Hardware &amp; Software</p>
+          <p class="hub-deck-card-desc">Monitor prerequisite chains, plan next-term subject loads with Grizz recommendations, and track progress toward graduation.</p>
+          <a href="/portal" class="btn btn-secondary hub-deck-btn">Open portal</a>
+        </article>
+
+        <article class="hub-deck-card is-active" data-index="2" data-offset="0">
+          <div class="hub-deck-card-top">
+            <span class="hub-deck-icon hub-deck-icon--featured" aria-hidden="true"><iconify-icon icon="solar:shield-check-linear"></iconify-icon></span>
+            <span class="hub-deck-code">COE LGU</span>
+          </div>
+          <h3 class="hub-deck-card-title">COE Student Council</h3>
+          <p class="hub-deck-card-meta">Governance, Ledger &amp; Events</p>
+          <p class="hub-deck-card-desc">Live General Fund tracking, event budget envelopes, verified receipts, council announcements, and student notifications in one place.</p>
+          <a href="/portal" class="btn btn-primary hub-deck-btn">Open student portal</a>
+        </article>
+
+        <article class="hub-deck-card" data-index="3" data-offset="1">
+          <div class="hub-deck-card-top">
+            <span class="hub-deck-icon" aria-hidden="true"><iconify-icon icon="solar:book-bookmark-linear"></iconify-icon></span>
+            <span class="hub-deck-code">BSECE</span>
+          </div>
+          <h3 class="hub-deck-card-title">BS Electronics Engineering</h3>
+          <p class="hub-deck-card-meta">Circuits, Signals &amp; Communications</p>
+          <p class="hub-deck-card-desc">Log subject grades and standing, verify prerequisites automatically, and send proposed loads straight to your Program Head.</p>
+          <a href="/portal" class="btn btn-secondary hub-deck-btn">Open portal</a>
+        </article>
+
+        <article class="hub-deck-card" data-index="4" data-offset="2">
+          <div class="hub-deck-card-top">
+            <span class="hub-deck-icon" aria-hidden="true"><iconify-icon icon="solar:diploma-verified-linear"></iconify-icon></span>
+            <span class="hub-deck-code">PASSPORT</span>
+          </div>
+          <h3 class="hub-deck-card-title">Career Passport &amp; CV</h3>
+          <p class="hub-deck-card-meta">Resume Builder &amp; Link Verification</p>
+          <p class="hub-deck-card-desc">Prepare a clean one-page engineering CV with PDF export and opt-in share links backed by the COE portal database.</p>
+          <a href="/cv-builder" class="btn btn-secondary hub-deck-btn">Open CV builder</a>
+        </article>
+      </div>
+
+      <div class="hub-deck-controls">
+        <button type="button" class="hub-deck-arrow" id="hub-deck-prev" aria-label="Previous pillar" title="Previous pillar">
+          <iconify-icon icon="solar:arrow-left-linear" aria-hidden="true"></iconify-icon>
+        </button>
+        <span class="hub-deck-counter" id="hub-deck-counter" aria-live="polite">3 / 5</span>
+        <button type="button" class="hub-deck-arrow" id="hub-deck-next" aria-label="Next pillar" title="Next pillar">
+          <iconify-icon icon="solar:arrow-right-linear" aria-hidden="true"></iconify-icon>
+        </button>
+      </div>
+    </section>
+
+    <!-- Compact Direct Service Directory -->
     <section class="hub-section" id="services" aria-labelledby="hub-services-title">
       <div class="hub-section-head">
-        <h2 id="hub-services-title">Services</h2>
+        <h2 id="hub-services-title">Direct portal services</h2>
       </div>
       <div class="hub-services-grid">
         <a href="/transparency" class="hub-service-card">
@@ -66,31 +159,13 @@
           <p class="hub-service-desc">Read-only summary of council funds, event budgets, and expenses for signed-in COE accounts.</p>
         </a>
 
-        <a href="/cv-verify" class="hub-service-card">
+        <a href="/faculty" class="hub-service-card">
           <div class="hub-service-top">
-            <span class="hub-service-icon" aria-hidden="true"><iconify-icon icon="solar:shield-check-linear"></iconify-icon></span>
-            <span class="hub-access-tag hub-access-tag--public">Public, link only</span>
+            <span class="hub-service-icon" aria-hidden="true"><iconify-icon icon="solar:shield-user-linear"></iconify-icon></span>
+            <span class="hub-access-tag">Faculty sign-in</span>
           </div>
-          <h3 class="hub-service-name">Credential verification</h3>
-          <p class="hub-service-desc">Verify a student Career Passport link using its share token.</p>
-        </a>
-
-        <a href="/portal" class="hub-service-card">
-          <div class="hub-service-top">
-            <span class="hub-service-icon" aria-hidden="true"><iconify-icon icon="solar:widget-2-linear"></iconify-icon></span>
-            <span class="hub-access-tag">Student sign-in</span>
-          </div>
-          <h3 class="hub-service-name">Student portal</h3>
-          <p class="hub-service-desc">View the council ledger, announcements, events, credit unit progress, and enrollment load.</p>
-        </a>
-
-        <a href="/cv-builder" class="hub-service-card">
-          <div class="hub-service-top">
-            <span class="hub-service-icon" aria-hidden="true"><iconify-icon icon="solar:diploma-verified-linear"></iconify-icon></span>
-            <span class="hub-access-tag">Student sign-in</span>
-          </div>
-          <h3 class="hub-service-name">CV builder</h3>
-          <p class="hub-service-desc">Prepare a one-page engineering resume and export it as a PDF.</p>
+          <h3 class="hub-service-name">Faculty portal</h3>
+          <p class="hub-service-desc">Program Head review queue and Student Assistant encoding workflow for verified loads.</p>
         </a>
 
         <a href="/feedback/" class="hub-service-card">
@@ -99,24 +174,25 @@
             <span class="hub-access-tag">Student sign-in</span>
           </div>
           <h3 class="hub-service-name">Feedback</h3>
-          <p class="hub-service-desc">Submit structured feedback and bug reports to the council officers.</p>
+          <p class="hub-service-desc">Submit structured portal feedback and bug reports straight to the council officers.</p>
         </a>
 
-        <a href="/faculty" class="hub-service-card">
+        <a href="/cv-verify" class="hub-service-card">
           <div class="hub-service-top">
-            <span class="hub-service-icon" aria-hidden="true"><iconify-icon icon="solar:shield-user-linear"></iconify-icon></span>
-            <span class="hub-access-tag">Faculty sign-in</span>
+            <span class="hub-service-icon" aria-hidden="true"><iconify-icon icon="solar:shield-check-linear"></iconify-icon></span>
+            <span class="hub-access-tag hub-access-tag--public">Public, link only</span>
           </div>
-          <h3 class="hub-service-name">Faculty portal</h3>
-          <p class="hub-service-desc">Review student enrollment load submissions and manage encoding queues.</p>
+          <h3 class="hub-service-name">Credential verification</h3>
+          <p class="hub-service-desc">Look up a student-shared Career Passport record using its share token.</p>
         </a>
       </div>
     </section>
 
+    <!-- Factual Council Publishing & Eligibility -->
     <section class="hub-section" id="about" aria-labelledby="hub-publishes-title">
       <div class="hub-info-grid">
         <div class="hub-info-card">
-          <h2 id="hub-publishes-title">What the council publishes</h2>
+          <h2 id="hub-publishes-title">What the council tracks</h2>
           <ul class="hub-fact-list">
             <li>General Fund totals: allocations, collections, donations, and remaining balance.</li>
             <li>Event budgets: allocated envelope, recorded expenses, and remaining balance per event.</li>
@@ -139,7 +215,9 @@
     <div class="hub-footer-inner">
       <p class="hub-footer-name">College of Engineering Student Council (LGU), Cor Jesu College</p>
       <div class="hub-footer-links">
-        <span>Contact: College of Engineering Student Council Office</span>
+        <span>Drawing Out the Best in You</span>
+        <span aria-hidden="true">·</span>
+        <span>cetofficial@cjc.edu.ph</span>
         <span aria-hidden="true">·</span>
         <a href="/feedback/">Feedback &amp; Support</a>
         <span aria-hidden="true">·</span>
