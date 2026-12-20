@@ -1,7 +1,7 @@
 <!-- code-map
-generated: 2026-12-20T13:37:17.518Z
-commit: d96388d
-fingerprint: e09bca74b8f99f2f
+generated: 2026-12-20T13:40:05.281Z
+commit: e522899
+fingerprint: 74f647b8133502c8
 -->
 # Code Map (Agent Navigation)
 
@@ -14,8 +14,8 @@ disagree, the code wins and the map is regenerated.
 
 ## Summary
 
-- Files indexed: 228
-- Total lines indexed: 60,162
+- Files indexed: 226
+- Total lines indexed: 60,019
 - Anchor index emitted for files over 300 lines: 43
 
 ### Areas
@@ -31,12 +31,12 @@ disagree, the code wins and the map is regenerated.
 | `client/js/officer` | 2 | 3,324 |
 | `client/styles` | 12 | 16,849 |
 | `electron` | 3 | 358 |
-| `scripts` | 74 | 8,071 |
+| `scripts` | 74 | 8,065 |
 | `server` | 1 | 267 |
 | `server/lib` | 10 | 901 |
 | `server/middleware` | 2 | 122 |
 | `server/routes` | 13 | 4,346 |
-| `supabase/migrations` | 40 | 2,975 |
+| `supabase/migrations` | 38 | 2,838 |
 | `supabase/policies` | 1 | 90 |
 | `tests` | 6 | 766 |
 | `tests/electron` | 1 | 125 |
@@ -181,8 +181,8 @@ disagree, the code wins and the map is regenerated.
 | `audit-mobile-responsive.mjs` | 249 | Audit Mobile Responsive |
 | `capture-design-evolution.mjs` | 244 | capture-design-evolution.mjs |
 | `verify-student-experience.mjs` | 217 | Verify Student Experience |
-| `lint-sql-invariants.mjs` | 194 | scripts/lint-sql-invariants.mjs |
 | `seed-phase-b-demo.js` | 190 | Seed Phase B Demo |
+| `lint-sql-invariants.mjs` | 188 | scripts/lint-sql-invariants.mjs |
 | `verify-dropdown-sweep.mjs` | 175 | Verify Dropdown Sweep |
 | `verify-skeleton.mjs` | 173 | Verify Skeleton |
 | `smoke-test-cache.js` | 170 | scripts/smoke-test-cache.js |
@@ -303,7 +303,6 @@ disagree, the code wins and the map is regenerated.
 | `001_initial_schema.sql` | 148 | COE Budget Transparency System |
 | `012_scale_and_google_oauth_indexes.sql` | 134 | Migration: 012_scale_and_google_oauth_indexes.sql |
 | `024_event_balance_trigger_recompute.sql` | 107 | Migration: 024_event_balance_trigger_recompute.sql |
-| `043_fix_pg_catalog_coalesce.sql` | 102 | Migration 043: Repair handle_new_user and recompute_event_balance |
 | `029_cv_builder_schema.sql` | 82 | Migration 029: Student Career Passport & CV Builder |
 | `016_officer_roles.sql` | 80 | Migration: 016_officer_roles.sql |
 | `035_prevent_profile_role_tampering.sql` | 69 | Migration 035: Prevent Profile Privilege Escalation & Role Tampering |
@@ -317,7 +316,6 @@ disagree, the code wins and the map is regenerated.
 | `025_feedback_table.sql` | 38 | Feedback Table |
 | `026_account_verification.sql` | 36 | Migration 026: Admin Account Verification |
 | `019_notifications_schema.sql` | 35 | Migration 019: Realtime Notification System Schema |
-| `044_notifications_rls.sql` | 35 | Migration 044: Row level security for notifications |
 | `015_receipts_bucket.sql` | 34 | Migration: 015_receipts_bucket.sql |
 | `007_enrollment_details.sql` | 33 | Migration: 007_enrollment_details.sql |
 | `039_revoke_anon_grants.sql` | 30 | Migration 039: Revoke anon Grants across all tables |
