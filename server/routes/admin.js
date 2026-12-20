@@ -4,7 +4,8 @@
 const express  = require('express');
 const router   = express.Router();
 const supabase = require('../lib/supabase');
-const { isPositiveNumber, isValidEnum, isValidUUID, sanitizeText } = require('../lib/validate');
+const { isPositiveNumber, isValidEnum, isValidUUID, sanitizeText, todayInManila } = require('../lib/validate');
+const { fetchLedger, generalFund } = require('../lib/ledger');
 const { logAudit } = require('../lib/audit');
 const { logError } = require('../lib/logger');
 const { requireAdmin, requireGovernorOrAdmin, requireOfficer } = require('../middleware/roles');
@@ -95,17 +96,24 @@ router.get('/my-data-export', async (req, res) => {
       supabase
         .from('student_units')
         .select('school_year, semester, status, grade, lec_status, lec_grade, lab_status, lab_grade, schedule, instructor, subjects(code, title, units)')
-        .eq('user_id', userId),
+        .eq('student_id', userId),
       supabase
         .from('enrollment_submissions')
-        .select('school_year, semester, status, created_at, submitted_at, reviewed_at, encoded_at')
-        .eq('user_id', userId),
+        .select('school_year, semester, status, created_at, submitted_at, review_notes, encoded_at, updated_at')
+        .eq('student_id', userId),
       supabase
         .from('student_cvs')
         .select('full_name, headline, summary, contact_email, contact_phone, location, linkedin_url, github_url, portfolio_url, education, technical_skills, soft_skills, capstone_project, custom_sections, is_public, updated_at')
         .eq('user_id', userId)
         .maybeSingle(),
     ]);
+
+    // A legal data export must never look complete when part of it failed.
+    const failed = [profileRes, unitsRes, enrollRes, cvRes].find(r => r.error);
+    if (failed) {
+      logError('My data export failed:', failed.error);
+      return res.status(500).json({ error: 'Failed to export account data.' });
+    }
 
     const payload = {
       exported_at: new Date().toISOString(),
@@ -144,13 +152,14 @@ router.post('/privacy-request', async (req, res) => {
   }
 
   try {
-    await logAudit({
+    const saved = await logAudit(
       userId,
-      action: requestType === 'deletion' ? 'PRIVACY_DELETION_REQUEST' : 'PRIVACY_CORRECTION_REQUEST',
-      targetTable: 'profiles',
-      targetId: userId,
-      details: { request_type: requestType, summary: details },
-    });
+      requestType === 'deletion' ? 'PRIVACY_DELETION_REQUEST' : 'PRIVACY_CORRECTION_REQUEST',
+      { target_user_id: userId, request_type: requestType, summary: details }
+    );
+    if (!saved) {
+      return res.status(500).json({ error: 'Could not submit your request right now.' });
+    }
     res.status(201).json({
       ok: true,
       message: 'Your request has been logged for College of Engineering Student Council review.',
@@ -409,7 +418,7 @@ router.post('/budget-transfer', requireGovernorOrAdmin, async (req, res) => {
   // ── CASE 1: Transfer from General Fund ──────────────────────────────
   if (from_event_id === 'GENERAL') {
     const [{ data: txs, error: txErr }, { data: events, error: evErr }, { data: targetEv, error: te }] = await Promise.all([
-      supabase.from('transactions').select('type, amount, use_allocation'),
+      fetchLedger(supabase),
       supabase.from('events').select('allocated_budget'),
       supabase.from('events').select('id, event_name, allocated_budget, remaining_budget, status').eq('id', to_event_id).single(),
     ]);
@@ -420,24 +429,7 @@ router.post('/budget-transfer', requireGovernorOrAdmin, async (req, res) => {
 
     toEventName = targetEv.event_name;
 
-    // Compute Available General Fund
-    // Logic: Total Incomes - Dashboard Expenses - Reserved Envelopes
-    const summary = (txs || []).reduce((acc, tx) => {
-      if (['donation', 'collection', 'allocation'].includes(tx.type)) {
-        acc.income += Number(tx.amount);
-      }
-      // Track dashboard-impacting expenses
-      if (tx.type === 'expense' && !tx.use_allocation) {
-        acc.dashboard_expense += Number(tx.amount);
-      }
-
-      // Explicitly exclude internal 'transfer' from totalIncome summing
-      // but keep it in breakdown for ledger awareness
-      return acc;
-    }, { expense: 0, donation: 0, collection: 0, allocation: 0, transfer: 0, dashboard_expense: 0 });
-
-    const totalReserved = (events || []).reduce((sum, e) => sum + Number(e.allocated_budget), 0);
-    const availableBalance = summary.income - summary.dashboard_expense - totalReserved;
+    const availableBalance = generalFund(txs, events).available;
 
     if (transferAmount > availableBalance) {
       return res.status(400).json({ 
@@ -466,7 +458,7 @@ router.post('/budget-transfer', requireGovernorOrAdmin, async (req, res) => {
   }
 
   // ── SHARED: Record paired transfer transactions and Audit ─────────
-  const today = new Date().toISOString().split('T')[0];
+  const today = todayInManila();
   const cleanReason = sanitizeText(reason);
   const sourceEventId = from_event_id === 'GENERAL' ? null : from_event_id;
 

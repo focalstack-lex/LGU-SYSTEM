@@ -4,6 +4,13 @@ const supabase = require('../lib/supabase');
 const { requireOfficer, OFFICER_ROLES } = require('../middleware/roles');
 const { sanitizeText } = require('../lib/validate');
 
+// Broadcasts for the given roles plus the user's own notifications. A row with a
+// user_id is private to that user, whatever its target_role says.
+function visibleTo(userId, isOfficer) {
+  const roles = isOfficer ? 'all,officer,admin' : 'all,student';
+  return `user_id.eq.${userId},and(user_id.is.null,target_role.in.(${roles}))`;
+}
+
 /**
  * Helper to dispatch a notification to database.
  * Used internally by system triggers (events, transactions, announcements, units).
@@ -55,11 +62,7 @@ router.get('/', async (req, res) => {
       .limit(50);
 
     // Filter by target role ('all', user's role, or specifically assigned user_id)
-    if (isOfficer) {
-      query = query.or(`user_id.eq.${userId},target_role.in.(all,officer,admin)`);
-    } else {
-      query = query.or(`user_id.eq.${userId},target_role.in.(all,student)`);
-    }
+    query = query.or(visibleTo(userId, isOfficer));
 
     const { data: notifications, error: notifErr } = await query;
     if (notifErr) throw notifErr;
@@ -133,11 +136,7 @@ router.post('/read', async (req, res) => {
         .select('id')
         .eq('category', category);
 
-      if (isOfficer) {
-        query = query.or(`user_id.eq.${userId},target_role.in.(all,officer,admin)`);
-      } else {
-        query = query.or(`user_id.eq.${userId},target_role.in.(all,student)`);
-      }
+      query = query.or(visibleTo(userId, isOfficer));
 
       const { data: catNotifs } = await query;
       if (catNotifs && catNotifs.length > 0) {

@@ -18,8 +18,9 @@ const { router: notificationsRouter } = require("./routes/notifications");
 const publicRouter        = require("./routes/public");
 const feedbackRouter      = require("./routes/feedback");
 const cvRouter            = require("./routes/cv");
-const authMiddleware      = require("./middleware/auth");
 const keepAlive           = require("./lib/keepAlive");
+const { wrapHandler, catchAsync } = require("./lib/asyncRoutes");
+const authMiddleware      = wrapHandler(require("./middleware/auth"));
 
 const app  = express();
 const PORT = process.env.PORT || 3000;
@@ -123,17 +124,24 @@ app.use('/api/', globalLimiter);
 
 // Sensitive operations with high blast radius (email blasts, bulk imports,
 // role changes, budget transfers) - tight per-IP cap, applied before auth.
-// Note: req.path here is stripped of the '/api' mount prefix.
+// Note: req.path here is stripped of the '/api' mount prefix. Express also
+// routes '/events/' and '/EVENTS' to the same handler, so the path is
+// normalized first; otherwise either spelling skips this limiter.
+const SENSITIVE_POSTS = ['/events', '/announcements', '/transactions/bulk', '/admin/budget-transfer', '/admin/backfill-approval-emails'];
+const normalizePath = (p) => p.toLowerCase().replace(/\/+$/, '');
 const sensitiveLimiter = rateLimit({
   windowMs:         10 * 60 * 1000, // 10 minutes
   max:              20,
   standardHeaders:  true,
   legacyHeaders:    false,
   message:          { error: 'Too many sensitive operations. Please slow down.' },
-  skip: (req) => !(
-    (req.method === 'POST' && ['/events', '/announcements', '/transactions/bulk', '/admin/budget-transfer'].includes(req.path)) ||
-    (req.method === 'PATCH' && /^\/admin\/users\/[^/]+\/role$/.test(req.path))
-  ),
+  skip: (req) => {
+    const path = normalizePath(req.path);
+    return !(
+      (req.method === 'POST' && SENSITIVE_POSTS.includes(path)) ||
+      (req.method === 'PATCH' && /^\/admin\/users\/[^/]+\/role$/.test(path))
+    );
+  },
 });
 app.use('/api/', sensitiveLimiter);
 
@@ -197,26 +205,26 @@ app.get(["/legal", "/legal/"],               (req, res) => res.sendFile(path.joi
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok", timestamp: new Date().toISOString() });
 });
-app.use("/api/public", publicRouter);
-app.use("/api/feedback", feedbackRouter);
+app.use("/api/public", catchAsync(publicRouter));
+app.use("/api/feedback", catchAsync(feedbackRouter));
 
 // =============================================
 // Protected API Routes
 // =============================================
-app.use("/api/events",        authMiddleware, onlyWrites(writeLimiter), eventsRouter);
-app.use("/api/transactions",  authMiddleware, onlyWrites(writeLimiter), transactionsRouter);
-app.use("/api/reports",       authMiddleware, onlyWrites(writeLimiter), reportsRouter);
-app.use("/api/announcements", authMiddleware, onlyWrites(writeLimiter), announcementsRouter);
-app.use("/api/admin",         authMiddleware, onlyWrites(writeLimiter), adminRouter);
-app.use("/api/units",         authMiddleware, onlyWrites(writeLimiter), unitsRouter);
-app.use("/api/curriculum",    authMiddleware, onlyWrites(writeLimiter), curriculumRouter);
-app.use("/api/enrollment",    authMiddleware, onlyWrites(writeLimiter), enrollmentRouter);
-app.use("/api/faculty",       authMiddleware, onlyWrites(writeLimiter), facultyRouter);
-app.use("/api/notifications", authMiddleware, onlyWrites(writeLimiter), notificationsRouter);
+app.use("/api/events",        authMiddleware, onlyWrites(writeLimiter), catchAsync(eventsRouter));
+app.use("/api/transactions",  authMiddleware, onlyWrites(writeLimiter), catchAsync(transactionsRouter));
+app.use("/api/reports",       authMiddleware, onlyWrites(writeLimiter), catchAsync(reportsRouter));
+app.use("/api/announcements", authMiddleware, onlyWrites(writeLimiter), catchAsync(announcementsRouter));
+app.use("/api/admin",         authMiddleware, onlyWrites(writeLimiter), catchAsync(adminRouter));
+app.use("/api/units",         authMiddleware, onlyWrites(writeLimiter), catchAsync(unitsRouter));
+app.use("/api/curriculum",    authMiddleware, onlyWrites(writeLimiter), catchAsync(curriculumRouter));
+app.use("/api/enrollment",    authMiddleware, onlyWrites(writeLimiter), catchAsync(enrollmentRouter));
+app.use("/api/faculty",       authMiddleware, onlyWrites(writeLimiter), catchAsync(facultyRouter));
+app.use("/api/notifications", authMiddleware, onlyWrites(writeLimiter), catchAsync(notificationsRouter));
 // CV routes authenticate per-route (the public /verify lookup has no auth) and
 // apply their own per-user save limiter - a mount-level writeLimiter would run
 // before auth and key on IP, i.e. one shared bucket for all of campus Wi-Fi.
-app.use("/api/cv",            cvRouter);
+app.use("/api/cv",            catchAsync(cvRouter));
 
 // =============================================
 // API 404 - must run before the SPA fallback.
@@ -240,6 +248,8 @@ app.get("*", (req, res) => {
 app.use((err, req, res, next) => {
   // Log full error internally, never expose to client
   console.error("[Server Error]", err.message);
+  // A response that already started (PDF/Excel stream) can only be aborted.
+  if (res.headersSent) return next(err);
   res.status(err.status || 500).json({
     error: process.env.NODE_ENV === 'production'
       ? 'An internal server error occurred.'

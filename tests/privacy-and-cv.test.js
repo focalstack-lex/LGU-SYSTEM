@@ -48,6 +48,8 @@ test('GET /api/admin/my-data-export scopes every query to req.user.id and omits 
   assert.ok(start !== -1 && end !== -1, 'export and privacy-request routes exist');
   const block = adminSrc.slice(start, end);
   assert.match(block, /\.eq\('id', userId\)/);
-  assert.ok((block.match(/\.eq\('user_id', userId\)/g) || []).length >= 3, 'all user tables scoped to userId');
+  // student_units and enrollment_submissions are keyed by student_id, not user_id
+  assert.equal((block.match(/\.eq\('student_id', userId\)/g) || []).length, 2, 'academic tables scoped to userId');
+  assert.equal((block.match(/\.eq\('user_id', userId\)/g) || []).length, 1, 'CV scoped to userId');
   assert.doesNotMatch(block, /receipt_url|donor_name|transactions/, 'must not export financial receipts or donor names');
 });

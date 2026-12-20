@@ -3,6 +3,7 @@ const multer   = require('multer');
 const router   = express.Router();
 const supabase = require('../lib/supabase');
 const { sanitizeText, validateDriveUrl, isPositiveNumber, isValidEnum, isValidUUID, normalizeEventId, assertRequired } = require('../lib/validate');
+const { fetchLedger, eventStats, eventRemaining, generalFund } = require('../lib/ledger');
 const { logAudit } = require('../lib/audit');
 const { logError } = require('../lib/logger');
 const { requireAdmin, requireOfficer } = require('../middleware/roles');
@@ -47,6 +48,11 @@ function parseReceiptWhenMultipart(req, res, next) {
   next();
 }
 
+// Defaults to the event's allocation; money outside an event is General Fund.
+function resolveUseAllocation(eventId, flag) {
+  return Boolean(eventId) && flag !== false;
+}
+
 // Signs storage-backed receipt paths for display; legacy links pass through.
 async function signReceipt(tx) {
   if (tx.receipt_url && tx.receipt_url.startsWith('receipts/')) {
@@ -63,7 +69,7 @@ async function signReceipt(tx) {
 // GET /api/transactions
 router.get('/', async (req, res) => {
   const event_id = req.query.event_id || null;
-  const type     = req.query.type     || null;
+  const type     = req.query.type     ? String(req.query.type) : null; // ?type=a&type=b arrives as an array
   const search   = req.query.search   ? String(req.query.search).trim() : null;
   const page     = req.query.page     ? Math.max(1, parseInt(req.query.page, 10) || 1) : null;
   const limit    = Math.min(Math.max(1, parseInt(req.query.limit, 10) || 100), MAX_LIMIT);
@@ -134,7 +140,7 @@ router.get('/', async (req, res) => {
 router.post('/', requireOfficer, parseReceiptWhenMultipart, async (req, res) => {
   const { event_id, type, amount, description, donor_name, transaction_date, receipt_url } = req.body;
   // use_allocation arrives as the string 'true'/'false' under multipart
-  const use_allocation = req.body.use_allocation === undefined
+  const allocationFlag = req.body.use_allocation === undefined
     ? undefined
     : req.body.use_allocation === true || req.body.use_allocation === 'true';
 
@@ -145,6 +151,9 @@ router.post('/', requireOfficer, parseReceiptWhenMultipart, async (req, res) => 
     return res.status(400).json({ error: 'Invalid event id.' });
   }
   const cleanEventId = eventId.value;
+  // Resolved once so the budget check and the saved row always agree. Without
+  // an event there is no allocation to draw from.
+  const use_allocation = resolveUseAllocation(cleanEventId, allocationFlag);
 
   // 1. Required field check (event_id is optional for General Income)
   const missing = assertRequired({ type, amount, description, transaction_date });
@@ -165,44 +174,28 @@ router.post('/', requireOfficer, parseReceiptWhenMultipart, async (req, res) => 
 
   // 4. Budget Overdraft Validation
   if (type === 'expense') {
-    if (use_allocation && cleanEventId) {
+    if (use_allocation) {
       // Check against Event balance
-      const [{ data: event }, { data: evTxs }] = await Promise.all([
-        supabase.from('events').select('allocated_budget').eq('id', cleanEventId).single(),
-        supabase.from('transactions').select('type, amount, use_allocation').eq('event_id', cleanEventId)
+      const [{ data: event, error: evErr }, { data: evTxs, error: txErr }] = await Promise.all([
+        supabase.from('events').select('allocated_budget').eq('id', cleanEventId).maybeSingle(),
+        supabase.from('transactions').select('type, amount, use_allocation, direction').eq('event_id', cleanEventId)
       ]);
-      if (event) {
-        let allocExp = 0;
-        (evTxs || []).forEach(tx => {
-           if (tx.type === 'expense' && tx.use_allocation) {
-              allocExp += Number(tx.amount);
-           }
-        });
-        const remaining = Number(event.allocated_budget) - allocExp;
-        if (Number(amount) > remaining) {
-           return res.status(400).json({ error: `Amount exceeds available event budget (₱${remaining.toLocaleString()}).` });
-        }
+      if (evErr || txErr) return res.status(500).json({ error: 'Failed to verify the event budget.' });
+      if (!event) return res.status(404).json({ error: 'Event not found.' });
+      const remaining = eventRemaining(event, eventStats(evTxs));
+      if (Number(amount) > remaining) {
+        return res.status(400).json({ error: `Amount exceeds available event budget (₱${remaining.toLocaleString()}).` });
       }
     } else {
       // Check against Dashboard balance (Envelope limits applies)
-      const [{ data: allTxs }, { data: events }] = await Promise.all([
-         supabase.from('transactions').select('type, amount, use_allocation'),
-         supabase.from('events').select('allocated_budget')
+      const [{ data: allTxs, error: txErr }, { data: events, error: evErr }] = await Promise.all([
+        fetchLedger(supabase),
+        supabase.from('events').select('allocated_budget')
       ]);
-      
-      let dashExp = 0, dashInc = 0, reservedEnvelopes = 0;
-      (events || []).forEach(e => reservedEnvelopes += Number(e.allocated_budget));
-      
-      (allTxs || []).forEach(tx => {
-         if (tx.type === 'expense') {
-            if (!tx.use_allocation) dashExp += Number(tx.amount);
-         } else {
-            dashInc += Number(tx.amount);
-         }
-      });
-      const remaining = dashInc - dashExp - reservedEnvelopes;
+      if (evErr || txErr) return res.status(500).json({ error: 'Failed to verify the General Fund balance.' });
+      const remaining = generalFund(allTxs, events).available;
       if (Number(amount) > remaining) {
-         return res.status(400).json({ error: `Amount exceeds available general fund (₱${remaining.toLocaleString()}).` });
+        return res.status(400).json({ error: `Amount exceeds available general fund (₱${remaining.toLocaleString()}).` });
       }
     }
   }
@@ -233,7 +226,7 @@ router.post('/', requireOfficer, parseReceiptWhenMultipart, async (req, res) => 
       receipt_url:      cleanReceipt,
       added_by:         req.user.id,
       transaction_date: transaction_date,
-      use_allocation:   use_allocation !== undefined ? use_allocation : true
+      use_allocation:   use_allocation
     })
     .select()
     .single();
@@ -258,7 +251,7 @@ router.post('/', requireOfficer, parseReceiptWhenMultipart, async (req, res) => 
     // then point the transaction at the storage path. A storage failure must
     // not lose the transaction - it is saved with no receipt instead.
     const ext      = RECEIPT_MIME_EXT[req.file.mimetype];
-    const folder   = event_id || 'general';
+    const folder   = cleanEventId || 'general';
     const objectPath = `${folder}/${tx.id}.${ext}`;
     const storagePath = `receipts/${objectPath}`;
 
@@ -324,9 +317,11 @@ router.post('/bulk', requireAdmin, async (req, res) => {
     return res.status(400).json({ error: 'Valid transactions array (max 500) is required.' });
   }
 
-  // 1. Initial Validation & Sanitization Loop
+  // 1. Validate each row and copy only known columns, so a request cannot set
+  // ids, timestamps or an unchecked receipt link.
+  const rows = [];
   for (let i = 0; i < transactions.length; i++) {
-    const tx = transactions[i];
+    const tx = transactions[i] || {};
     const missing = assertRequired({ 
       type: tx.type, 
       amount: tx.amount, 
@@ -351,19 +346,28 @@ router.post('/bulk', requireAdmin, async (req, res) => {
     if (!evId.ok) {
       return res.status(400).json({ error: `Row ${i + 1} error: Invalid event id.` });
     }
-    tx.event_id = evId.value;
+    const receiptUrl = tx.receipt_url ? validateDriveUrl(tx.receipt_url) : null;
+    if (tx.receipt_url && !receiptUrl) {
+      return res.status(400).json({ error: `Row ${i + 1} error: Receipt URL must be a Google Drive or Google Docs link.` });
+    }
 
-    // Transform inline for insertion
-    tx.amount = Number(tx.amount);
-    tx.description = sanitizeText(String(tx.description)).slice(0, 500);
-    tx.donor_name = tx.donor_name ? sanitizeText(String(tx.donor_name)) : null;
-    tx.added_by = req.user.id;
+    rows.push({
+      event_id:         evId.value,
+      type:             tx.type,
+      amount:           Number(tx.amount),
+      description:      sanitizeText(String(tx.description)).slice(0, 500),
+      donor_name:       tx.donor_name ? sanitizeText(String(tx.donor_name)) : null,
+      receipt_url:      receiptUrl,
+      transaction_date: tx.transaction_date,
+      use_allocation:   resolveUseAllocation(evId.value, tx.use_allocation === undefined ? undefined : tx.use_allocation === true || tx.use_allocation === 'true'),
+      added_by:         req.user.id
+    });
   }
 
   // 2. Safe Bulk Insert to Database
   const { data, error } = await supabase
     .from('transactions')
-    .insert(transactions)
+    .insert(rows)
     .select();
 
   if (error) {
@@ -372,11 +376,11 @@ router.post('/bulk', requireAdmin, async (req, res) => {
   }
 
   logAudit(req.user.id, 'BULK_IMPORT_TRANSACTIONS', { 
-    count: transactions.length, 
-    sample_event_id: transactions[0].event_id 
+    count: rows.length,
+    sample_event_id: rows[0].event_id
   });
 
-  res.status(201).json({ message: 'Bulk import successful.', count: transactions.length });
+  res.status(201).json({ message: 'Bulk import successful.', count: rows.length });
 });
 
 // PATCH /api/transactions/:id - edit with mandatory reason (admin only)
@@ -392,7 +396,16 @@ router.patch('/:id', requireAdmin, async (req, res) => {
     return res.status(400).json({ error: 'A reason of at least 5 characters is required to edit a transaction.' });
   }
 
-  if (req.body.type === 'transfer') {
+  const { data: existing, error: findErr } = await supabase
+    .from('transactions')
+    .select('type, receipt_url')
+    .eq('id', id)
+    .maybeSingle();
+  if (findErr) return res.status(500).json({ error: 'Failed to load the transaction.' });
+  if (!existing) return res.status(404).json({ error: 'Transaction not found.' });
+
+  // A transfer is a pair of rows; editing one side would create or lose money.
+  if (existing.type === 'transfer') {
     return res.status(400).json({ error: 'Transfer transactions cannot be modified directly.' });
   }
 
@@ -404,12 +417,17 @@ router.patch('/:id', requireAdmin, async (req, res) => {
   if (description !== undefined) updates.description = sanitizeText(String(description)).slice(0, 500);
   if (transaction_date !== undefined) updates.transaction_date = transaction_date;
   if (receipt_url !== undefined) {
-    const candidate = sanitizeText(String(receipt_url));
-    // The edit dialog echoes back the signed URL the server issued for a
-    // storage receipt. Saving that would clobber the permanent storage path,
-    // so an echo is treated as "unchanged" and ignored.
-    if (!candidate.includes('/object/sign/')) {
-      updates.receipt_url = candidate;
+    const candidate = String(receipt_url ?? '').trim();
+    // The edit dialog echoes back the current link, or the signed URL the
+    // server issued for a storage receipt. Saving a signed URL would clobber
+    // the permanent storage path, so an echo is treated as "unchanged".
+    const unchanged = candidate === (existing.receipt_url || '') || candidate.includes('/object/sign/');
+    if (!unchanged) {
+      const cleanReceipt = validateDriveUrl(candidate);
+      if (candidate && !cleanReceipt) {
+        return res.status(400).json({ error: 'Receipt URL must be a valid Google Drive or Google Docs link (https only).' });
+      }
+      updates.receipt_url = cleanReceipt;
     }
   }
 
@@ -430,7 +448,7 @@ router.patch('/:id', requireAdmin, async (req, res) => {
   res.json(data);
 });
 
-// DELETE /api/transactions/:id - soft-delete with mandatory reason (admin only)
+// DELETE /api/transactions/:id - permanent delete with mandatory reason (admin only)
 router.delete('/:id', requireAdmin, async (req, res) => {
   const { id } = req.params;
   const { reason } = req.body;

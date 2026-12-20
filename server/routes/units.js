@@ -193,7 +193,8 @@ router.get('/standing', async (req, res) => {
         .order('year_level', { ascending: true })
         .order('semester',   { ascending: true })
         .order('code',       { ascending: true }),
-      supabase.from('student_units').select('*').eq('student_id', req.user.id),
+      supabase.from('student_units').select('*').eq('student_id', req.user.id)
+        .order('created_at', { ascending: false }),
     ]);
 
     if (reqRes.error || subjRes.error || myRes.error) {
@@ -586,7 +587,7 @@ router.post('/batch-enroll', async (req, res) => {
       if (!subj) {
         return res.status(404).json({ error: `Subject ${subject_id} not found.` });
       }
-      if (studentProgram && subj.program !== studentProgram) {
+      if (!studentProgram || subj.program !== studentProgram) {
         return res.status(403).json({ error: 'You can only log subjects from your enrolled program.' });
       }
 
