@@ -1,7 +1,7 @@
 <!-- code-map
-generated: 2026-12-09T05:41:33.616Z
-commit: c0c0a73
-fingerprint: 16d2f424ebbc748a
+generated: 2026-12-20T13:37:17.518Z
+commit: d96388d
+fingerprint: e09bca74b8f99f2f
 -->
 # Code Map (Agent Navigation)
 
@@ -14,9 +14,9 @@ disagree, the code wins and the map is regenerated.
 
 ## Summary
 
-- Files indexed: 222
-- Total lines indexed: 59,754
-- Anchor index emitted for files over 300 lines: 44
+- Files indexed: 228
+- Total lines indexed: 60,162
+- Anchor index emitted for files over 300 lines: 43
 
 ### Areas
 
@@ -25,21 +25,22 @@ disagree, the code wins and the map is regenerated.
 | `.` | 2 | 2,221 |
 | `client` | 11 | 3,970 |
 | `client/feedback` | 2 | 227 |
-| `client/js` | 35 | 14,914 |
+| `client/js` | 35 | 14,920 |
 | `client/js/entry` | 11 | 102 |
 | `client/js/faculty` | 1 | 489 |
-| `client/js/officer` | 2 | 3,346 |
-| `client/styles` | 12 | 16,864 |
+| `client/js/officer` | 2 | 3,324 |
+| `client/styles` | 12 | 16,849 |
 | `electron` | 3 | 358 |
-| `scripts` | 74 | 8,065 |
-| `server` | 1 | 257 |
-| `server/lib` | 8 | 731 |
+| `scripts` | 74 | 8,071 |
+| `server` | 1 | 267 |
+| `server/lib` | 10 | 901 |
 | `server/middleware` | 2 | 122 |
-| `server/routes` | 13 | 4,512 |
-| `supabase/migrations` | 38 | 2,838 |
+| `server/routes` | 13 | 4,346 |
+| `supabase/migrations` | 40 | 2,975 |
 | `supabase/policies` | 1 | 90 |
-| `tests` | 5 | 523 |
+| `tests` | 6 | 766 |
 | `tests/electron` | 1 | 125 |
+| `tests/helpers` | 1 | 39 |
 
 ## .
 
@@ -83,7 +84,7 @@ disagree, the code wins and the map is regenerated.
 | `cv-builder.js` | 883 | College of Engineering CV Builder |
 | `enrollment.js` | 716 | Student Enrollment Verification (Phase B). |
 | `api.js` | 699 | API Helper Module with SWR Pre-Caching |
-| `ui.js` | 623 | Shared UI Utilities |
+| `ui.js` | 629 | Shared UI Utilities |
 | `profile.js` | 614 | User Account Profile & Settings Controller |
 | `reports.js` | 534 | client/js/reports.js - Phase 3 Reporting |
 | `grizz-recommend.js` | 525 | Pure "next load" recommendation engine. |
@@ -137,7 +138,7 @@ disagree, the code wins and the map is regenerated.
 
 | File | Lines | Purpose |
 |---|---:|---|
-| `officer-app.js` | 3153 | Executive Portal Application |
+| `officer-app.js` | 3131 | Executive Portal Application |
 | `curriculum.js` | 193 | officer/curriculum.js - Curriculum Manager (admin-only, Phase A). |
 
 ## client/styles
@@ -147,7 +148,7 @@ disagree, the code wins and the map is regenerated.
 | `main.css` | 9668 | College of Engineering · Official Student Portal · Design System |
 | `officer.css` | 2217 | EXECUTIVE PORTAL - Cohesive Portal Theme |
 | `ai.css` | 1632 | Grizz - COE Bear AI Assistant Styles |
-| `landing.css` | 728 | Editorial Landing Hub (/ & /home) |
+| `landing.css` | 713 | Editorial Landing Hub (/ & /home) |
 | `cv-builder.css` | 567 | College of Engineering CV Builder |
 | `extension-shell.css` | 421 | Shared Standalone Extension Shell |
 | `transparency.css` | 352 | Public Transparency Extension |
@@ -180,8 +181,8 @@ disagree, the code wins and the map is regenerated.
 | `audit-mobile-responsive.mjs` | 249 | Audit Mobile Responsive |
 | `capture-design-evolution.mjs` | 244 | capture-design-evolution.mjs |
 | `verify-student-experience.mjs` | 217 | Verify Student Experience |
+| `lint-sql-invariants.mjs` | 194 | scripts/lint-sql-invariants.mjs |
 | `seed-phase-b-demo.js` | 190 | Seed Phase B Demo |
-| `lint-sql-invariants.mjs` | 188 | scripts/lint-sql-invariants.mjs |
 | `verify-dropdown-sweep.mjs` | 175 | Verify Dropdown Sweep |
 | `verify-skeleton.mjs` | 173 | Verify Skeleton |
 | `smoke-test-cache.js` | 170 | scripts/smoke-test-cache.js |
@@ -248,18 +249,20 @@ disagree, the code wins and the map is regenerated.
 
 | File | Lines | Purpose |
 |---|---:|---|
-| `index.js` | 257 | Index |
+| `index.js` | 267 | Index |
 
 ## server/lib
 
 | File | Lines | Purpose |
 |---|---:|---|
-| `email.js` | 447 | server/lib/email.js - Brevo API Helper |
-| `validate.js` | 107 | server/lib/validate.js - Input Validation & Sanitization |
+| `email.js` | 448 | server/lib/email.js - Brevo API Helper |
+| `validate.js` | 128 | server/lib/validate.js - Input Validation & Sanitization |
+| `ledger.js` | 111 | server/lib/ledger.js - Single source of truth for fund balances. |
 | `curriculum.js` | 45 | server/lib/curriculum.js - Pure validation helpers for the |
+| `audit.js` | 38 | server/lib/audit.js - Audit Logging |
 | `keepAlive.js` | 35 | server/lib/keepAlive.js |
 | `enrollment.js` | 32 | server/lib/enrollment.js - Pure submission state machine. |
-| `audit.js` | 30 | server/lib/audit.js - Audit Logging |
+| `asyncRoutes.js` | 29 | server/lib/asyncRoutes.js |
 | `supabase.js` | 18 | server/lib/supabase.js - Shared Supabase Admin Client |
 | `logger.js` | 17 | server/lib/logger.js - Environment-Aware Logging |
 
@@ -274,19 +277,19 @@ disagree, the code wins and the map is regenerated.
 
 | File | Lines | Purpose |
 |---|---:|---|
-| `units.js` | 717 | server/routes/units.js - Credit Unit Tracker API |
-| `admin.js` | 611 | server/routes/admin.js - Admin-Only Operations |
-| `reports.js` | 470 | Reports |
-| `transactions.js` | 459 | Transactions |
+| `units.js` | 718 | server/routes/units.js - Credit Unit Tracker API |
+| `admin.js` | 603 | server/routes/admin.js - Admin-Only Operations |
+| `transactions.js` | 477 | Transactions |
 | `faculty.js` | 440 | server/routes/faculty.js - Load evaluation + SA encoding queue (Phase B). |
+| `reports.js` | 421 | Reports |
 | `cv.js` | 407 | CV field sanitation |
-| `events.js` | 358 | Events |
+| `events.js` | 284 | Events |
 | `enrollment.js` | 272 | server/routes/enrollment.js - Student load submission (Phase B). |
-| `notifications.js` | 195 | Notifications |
+| `notifications.js` | 194 | Notifications |
 | `curriculum.js` | 169 | server/routes/curriculum.js - Admin curriculum management (Phase A). |
-| `public.js` | 158 | server/routes/public.js - Public Transparency Routes |
-| `feedback.js` | 144 | server/routes/feedback.js - Anonymous Feedback Portal |
+| `feedback.js` | 145 | server/routes/feedback.js - Anonymous Feedback Portal |
 | `announcements.js` | 112 | Announcements |
+| `public.js` | 104 | server/routes/public.js - Public Transparency Routes |
 
 ## supabase/migrations
 
@@ -300,6 +303,7 @@ disagree, the code wins and the map is regenerated.
 | `001_initial_schema.sql` | 148 | COE Budget Transparency System |
 | `012_scale_and_google_oauth_indexes.sql` | 134 | Migration: 012_scale_and_google_oauth_indexes.sql |
 | `024_event_balance_trigger_recompute.sql` | 107 | Migration: 024_event_balance_trigger_recompute.sql |
+| `043_fix_pg_catalog_coalesce.sql` | 102 | Migration 043: Repair handle_new_user and recompute_event_balance |
 | `029_cv_builder_schema.sql` | 82 | Migration 029: Student Career Passport & CV Builder |
 | `016_officer_roles.sql` | 80 | Migration: 016_officer_roles.sql |
 | `035_prevent_profile_role_tampering.sql` | 69 | Migration 035: Prevent Profile Privilege Escalation & Role Tampering |
@@ -313,6 +317,7 @@ disagree, the code wins and the map is regenerated.
 | `025_feedback_table.sql` | 38 | Feedback Table |
 | `026_account_verification.sql` | 36 | Migration 026: Admin Account Verification |
 | `019_notifications_schema.sql` | 35 | Migration 019: Realtime Notification System Schema |
+| `044_notifications_rls.sql` | 35 | Migration 044: Row level security for notifications |
 | `015_receipts_bucket.sql` | 34 | Migration: 015_receipts_bucket.sql |
 | `007_enrollment_details.sql` | 33 | Migration: 007_enrollment_details.sql |
 | `039_revoke_anon_grants.sql` | 30 | Migration 039: Revoke anon Grants across all tables |
@@ -341,10 +346,11 @@ disagree, the code wins and the map is regenerated.
 
 | File | Lines | Purpose |
 |---|---:|---|
+| `audit-fixes.test.js` | 241 | Audit Fixes.Test |
 | `grizz-recommend.test.js` | 216 | tests/grizz-recommend.test.js |
 | `enrollment-journey.test.js` | 117 | tests/enrollment-journey.test.js |
 | `enrollment-eligibility.test.js` | 99 | tests/enrollment-eligibility.test.js |
-| `privacy-and-cv.test.js` | 54 | Privacy And Cv.Test |
+| `privacy-and-cv.test.js` | 56 | Privacy And Cv.Test |
 | `transaction-event-id.test.js` | 37 | Transaction Event Id.Test |
 
 ## tests/electron
@@ -352,6 +358,12 @@ disagree, the code wins and the map is regenerated.
 | File | Lines | Purpose |
 |---|---:|---|
 | `validation.js` | 125 | Validation |
+
+## tests/helpers
+
+| File | Lines | Purpose |
+|---|---:|---|
+| `fake-supabase.js` | 39 | Fake Supabase |
 
 ## Anchor Index
 
@@ -373,46 +385,46 @@ resolves to a window instead of a full read.
 - 8954: `Enrollment Verification — Journey UI (2026-09-10)` | 9184: `Faculty Portal (Phase B, /faculty)` | 9372: `Faculty review queue — year-level groups (2026-09-10)`
 - 9428: `Student experience (2026-09-28): skip link, status strip, updates pages,` | 9556: `VIEW GROUP TABS` | 9639: `SHARED TEXT AND ICON UTILITIES`
 
-### `client/js/officer/officer-app.js` (3153 lines)
+### `client/js/officer/officer-app.js` (3131 lines)
 
 - 9: `OfficerApp()` | 13: `isExecutive()` | 15: `applyRolePermissionsUI()`
-- 42: `$()` | 44: `esc()` | 50: `toast()`
-- 58: `showGate()` | 65: `fmtNum()` | 68: `skeletonStack()`
-- 74: `skeletonRows()` | 79: `skeletonStatCards()` | 91: `skeletonEventCards()`
-- 109: `getThemeColor()` | 116: `boot()` | 121: `shape()`
-- 259: `bindTheme()` | 261: `updateIcon()` | 286: `bindLogout()`
-- 287: `handleLogout()` | 307: `refreshCoreData()` | 318: `bindNav()`
-- 334: `bindOfficerMobileMoreSheet()` | 341: `preventScrollOutsideSheet()` | 348: `openSheet()`
-- 362: `closeSheet()` | 460: `bindAutoHideBottomNav()` | 474: `handleScroll()`
-- 475: `target()` | 479: `isAtBottom()` | 523: `syncOfNav()`
-- 530: `isActive()` | 536: `switchSection()` | 588: `activeEvents()`
-- 592: `renderChartInstance()` | 611: `drawMonthlyChart()` | 688: `net()`
-- 723: `drawBreakdownChart()` | 792: `reloadCharts()` | 805: `loadOverview()`
-- 908: `recent()` | 921: `bindStatPopovers()` | 932: `adjustPosition()`
-- 945: `showCard()` | 955: `hideAll()` | 1045: `bindRecordForm()`
-- 1052: `updateAllocVisibility()` | 1080: `invalid()` | 1143: `clearReceiptChip()`
-- 1148: `updateEventBalance()` | 1168: `loadRecord()` | 1173: `populateEventSelects()`
-- 1182: `bindEventFilters()` | 1200: `getAvailableGeneralFundSync()` | 1223: `updateCreateEventBudgetUI()`
-- 1231: `bindEventForms()` | 1270: `bindTransferForm()` | 1275: `updatePreview()`
-- 1282: `fmt()` | 1331: `boxHide()` | 1335: `loadEvents()`
-- 1347: `renderEventsGrid()` | 1350: `searchVal()` | 1421: `renderEventDetail()`
-- 1517: `closeModal()` | 1531: `onKey()` | 1588: `renderList()`
-- 1623: `completeEvent()` | 1635: `archiveEvent()` | 1654: `loadReports()`
-- 1691: `loadAudit()` | 1697: `bindAuditSearch()` | 1704: `renderAuditTable()`
-- 1705: `q()` | 1716: `startIdx()` | 1732: `renderAuditPagination()`
-- 1743: `start()` | 1808: `humanizeAction()` | 1814: `auditActionCell()`
-- 1822: `auditDetails()` | 1856: `summarizeDetails()` | 1886: `canAssignRoles()`
-- 1887: `assignableRoles()` | 1891: `bindPeopleSearch()` | 1907: `updatePeopleStats()`
-- 1948: `loadPeople()` | 1962: `renderPeopleTable()` | 2054: `bindAnnouncementForm()`
-- 2080: `loadAnnouncements()` | 2098: `loadCurriculum()` | 2148: `formatStudentName()`
-- 2183: `bindRosterForm()` | 2192: `bindRosterViewTabs()` | 2222: `bindRequestsStatusTabs()`
-- 2238: `bindRequestsBulkActions()` | 2281: `updateBulkBar()` | 2323: `bindRosterControls()`
-- 2414: `updateRequestsBadge()` | 2432: `updateRosterStats()` | 2449: `loadRoster()`
-- 2466: `loadRosterRequests()` | 2482: `renderRosterRequestsTable()` | 2670: `getFilteredRoster()`
-- 2680: `renderRosterTable()` | 2698: `startIndex()` | 2834: `bindRosterModal()`
-- 2903: `openRosterModal()` | 2942: `bindRosterImportModal()` | 3016: `openRosterImportModal()`
-- 3027: `handleRosterCSVFile()` | 3060: `course()` | 3069: `year()`
-- 3121: `exportRosterCSV()`
+- 43: `$()` | 45: `esc()` | 51: `toast()`
+- 59: `showGate()` | 66: `fmtNum()` | 69: `skeletonStack()`
+- 75: `skeletonRows()` | 80: `skeletonStatCards()` | 92: `skeletonEventCards()`
+- 110: `getThemeColor()` | 117: `boot()` | 122: `shape()`
+- 260: `bindTheme()` | 262: `updateIcon()` | 287: `bindLogout()`
+- 288: `handleLogout()` | 308: `refreshCoreData()` | 321: `bindNav()`
+- 337: `bindOfficerMobileMoreSheet()` | 344: `preventScrollOutsideSheet()` | 351: `openSheet()`
+- 365: `closeSheet()` | 463: `bindAutoHideBottomNav()` | 477: `handleScroll()`
+- 478: `target()` | 482: `isAtBottom()` | 526: `syncOfNav()`
+- 533: `isActive()` | 539: `switchSection()` | 591: `activeEvents()`
+- 595: `renderChartInstance()` | 614: `drawMonthlyChart()` | 691: `net()`
+- 726: `drawBreakdownChart()` | 795: `reloadCharts()` | 808: `loadOverview()`
+- 829: `mtd()` | 905: `recent()` | 918: `bindStatPopovers()`
+- 929: `adjustPosition()` | 942: `showCard()` | 952: `hideAll()`
+- 1042: `bindRecordForm()` | 1049: `updateAllocVisibility()` | 1077: `invalid()`
+- 1140: `clearReceiptChip()` | 1145: `updateEventBalance()` | 1165: `loadRecord()`
+- 1170: `populateEventSelects()` | 1179: `bindEventFilters()` | 1197: `getAvailableGeneralFundSync()`
+- 1201: `updateCreateEventBudgetUI()` | 1209: `bindEventForms()` | 1248: `bindTransferForm()`
+- 1253: `updatePreview()` | 1260: `fmt()` | 1309: `boxHide()`
+- 1313: `loadEvents()` | 1325: `renderEventsGrid()` | 1328: `searchVal()`
+- 1399: `renderEventDetail()` | 1495: `closeModal()` | 1509: `onKey()`
+- 1566: `renderList()` | 1601: `completeEvent()` | 1613: `archiveEvent()`
+- 1632: `loadReports()` | 1669: `loadAudit()` | 1675: `bindAuditSearch()`
+- 1682: `renderAuditTable()` | 1683: `q()` | 1694: `startIdx()`
+- 1710: `renderAuditPagination()` | 1721: `start()` | 1786: `humanizeAction()`
+- 1792: `auditActionCell()` | 1800: `auditDetails()` | 1834: `summarizeDetails()`
+- 1864: `canAssignRoles()` | 1865: `assignableRoles()` | 1869: `bindPeopleSearch()`
+- 1885: `updatePeopleStats()` | 1926: `loadPeople()` | 1940: `renderPeopleTable()`
+- 2032: `bindAnnouncementForm()` | 2058: `loadAnnouncements()` | 2076: `loadCurriculum()`
+- 2126: `formatStudentName()` | 2161: `bindRosterForm()` | 2170: `bindRosterViewTabs()`
+- 2200: `bindRequestsStatusTabs()` | 2216: `bindRequestsBulkActions()` | 2259: `updateBulkBar()`
+- 2301: `bindRosterControls()` | 2392: `updateRequestsBadge()` | 2410: `updateRosterStats()`
+- 2427: `loadRoster()` | 2444: `loadRosterRequests()` | 2460: `renderRosterRequestsTable()`
+- 2648: `getFilteredRoster()` | 2658: `renderRosterTable()` | 2676: `startIndex()`
+- 2812: `bindRosterModal()` | 2881: `openRosterModal()` | 2920: `bindRosterImportModal()`
+- 2994: `openRosterImportModal()` | 3005: `handleRosterCSVFile()` | 3038: `course()`
+- 3047: `year()` | 3099: `exportRosterCSV()`
 
 ### `client/styles/officer.css` (2217 lines)
 
@@ -691,16 +703,12 @@ resolves to a window instead of a full read.
 - 745: `showLoadError()` | 764: `loadData()` | 817: `bindEvents()`
 - 857: `init()`
 
-### `client/styles/landing.css` (728 lines)
-
-- 1: `landing.css - Editorial Landing Hub (/ & /home)`
-
-### `server/routes/units.js` (717 lines)
+### `server/routes/units.js` (718 lines)
 
 - 35: `isValidGrade()` | 41: `normalizeGrade()` | 49: `sanitizeOptionalText()`
 - 59: `sanitizeComponentStatus()` | 65: `sanitizeComponentGrade()` | 74: `sanitizeComponentOutcomes()`
-- 83: `applyComponentOutcomes()` | 91: `isMissingRelation()` | 258: `drawLetterhead()`
-- 343: `tableHeader()`
+- 83: `applyComponentOutcomes()` | 91: `isMissingRelation()` | 259: `drawLetterhead()`
+- 344: `tableHeader()`
 
 ### `client/js/enrollment.js` (716 lines)
 
@@ -716,6 +724,10 @@ resolves to a window instead of a full read.
 - 586: `renderAction()` | 602: `addItem()` | 617: `removeItem()`
 - 633: `submit()` | 675: `show()` | 682: `clearError()`
 
+### `client/styles/landing.css` (713 lines)
+
+- 1: `landing.css - Editorial Landing Hub (/ & /home)`
+
 ### `client/js/api.js` (699 lines)
 
 - 5: `Api()` | 7: `_getToken()` | 22: `setScope()`
@@ -724,20 +736,20 @@ resolves to a window instead of a full read.
 - 95: `bgFetch()` | 120: `fetchPromise()` | 244: `request()`
 - 249: `prefetchAll()` | 442: `email()`
 
-### `client/js/ui.js` (623 lines)
+### `client/js/ui.js` (629 lines)
 
 - 5: `UI()` | 17: `groupOf()` | 21: `showView()`
 - 45: `showScreen()` | 77: `setSplashView()` | 90: `toast()`
-- 113: `currency()` | 120: `dateStr()` | 138: `esc()`
-- 147: `capitalize()` | 151: `renderStatusBadge()` | 157: `setAdminVisibility()`
-- 174: `setOfficerVisibility()` | 185: `setLoading()` | 196: `setEmpty()`
-- 208: `dataState()` | 286: `initAutoHideBottomNav()` | 301: `handleScroll()`
-- 302: `target()` | 306: `isAtBottom()` | 354: `moveNavIndicator()`
-- 361: `initNavIndicators()` | 372: `syncThemeColor()` | 384: `syncViewportHeight()`
-- 394: `kickViewportRelayout()` | 411: `scheduleViewportKicks()` | 419: `initTabKeys()`
-- 480: `trapDialog()` | 482: `focusable()` | 486: `onKey()`
-- 501: `release()` | 507: `close()` | 521: `confirmDialog()`
-- 596: `lockScrollbar()` | 608: `unlockScrollbar()`
+- 113: `currency()` | 122: `todayStr()` | 126: `dateStr()`
+- 144: `esc()` | 153: `capitalize()` | 157: `renderStatusBadge()`
+- 163: `setAdminVisibility()` | 180: `setOfficerVisibility()` | 191: `setLoading()`
+- 202: `setEmpty()` | 214: `dataState()` | 292: `initAutoHideBottomNav()`
+- 307: `handleScroll()` | 308: `target()` | 312: `isAtBottom()`
+- 360: `moveNavIndicator()` | 367: `initNavIndicators()` | 378: `syncThemeColor()`
+- 390: `syncViewportHeight()` | 400: `kickViewportRelayout()` | 417: `scheduleViewportKicks()`
+- 425: `initTabKeys()` | 486: `trapDialog()` | 488: `focusable()`
+- 492: `onKey()` | 507: `release()` | 513: `close()`
+- 527: `confirmDialog()` | 602: `lockScrollbar()` | 614: `unlockScrollbar()`
 
 ### `client/js/profile.js` (614 lines)
 
@@ -750,9 +762,9 @@ resolves to a window instead of a full read.
 - 435: `saveGeneralProfile()` | 518: `syncAvatars()` | 540: `savePassword()`
 - 549: `invalid()` | 589: `setFeedback()`
 
-### `server/routes/admin.js` (611 lines)
+### `server/routes/admin.js` (603 lines)
 
-- 50: `computedEnrollmentYear()` | 425: `summary()` | 439: `totalReserved()`
+- 51: `computedEnrollmentYear()`
 
 ### `client/styles/cv-builder.css` (567 lines)
 
@@ -801,20 +813,15 @@ resolves to a window instead of a full read.
 - 385: `renderHistory()` | 397: `backToQueue()` | 406: `loadApproved()`
 - 440: `loadDean()` | 466: `fail()`
 
-### `server/routes/reports.js` (470 lines)
+### `server/routes/transactions.js` (477 lines)
 
-- 11: `signReceipt()` | 24: `fmtDate()` | 51: `summary()`
-- 126: `firstMonthStr()` | 141: `month()`
+- 36: `parseReceiptWhenMultipart()` | 52: `resolveUseAllocation()` | 57: `signReceipt()`
 
-### `server/routes/transactions.js` (459 lines)
+### `server/lib/email.js` (448 lines)
 
-- 35: `parseReceiptWhenMultipart()` | 51: `signReceipt()`
-
-### `server/lib/email.js` (447 lines)
-
-- 12: `getBrevoApi()` | 34: `getAllStudentEmails()` | 55: `buildEmailTemplate()`
-- 134: `sendAnnouncementEmail()` | 182: `sendNewEventEmail()` | 254: `sendAccountApprovalEmail()`
-- 298: `sendLoadStatusEmail()`
+- 13: `getBrevoApi()` | 35: `getAllStudentEmails()` | 56: `buildEmailTemplate()`
+- 135: `sendAnnouncementEmail()` | 183: `sendNewEventEmail()` | 255: `sendAccountApprovalEmail()`
+- 299: `sendLoadStatusEmail()`
 
 ### `supabase/migrations/017_enrolled_students.sql` (443 lines)
 
@@ -829,6 +836,12 @@ resolves to a window instead of a full read.
 ### `client/styles/extension-shell.css` (421 lines)
 
 - 1: `extension-shell.css - Shared Standalone Extension Shell`
+
+### `server/routes/reports.js` (421 lines)
+
+- 12: `signReceipt()` | 26: `reportFilename()` | 34: `fmtDate()`
+- 50: `typeLabel()` | 57: `reportTotals()` | 58: `sum()`
+- 105: `firstMonthStr()` | 120: `month()`
 
 ### `client/js/receipt-modal.js` (413 lines)
 
