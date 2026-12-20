@@ -50,12 +50,18 @@ if (fs.existsSync(migrationsDir)) {
       functionDefinitions.set(funcName, {
         file,
         hasSearchPath,
+        // SQL syntax, not functions: schema-qualified calls compile, then fail at run time
+        brokenCall: block.match(/pg_catalog\.(?:coalesce|nullif|greatest|least)\s*\(/i)?.[0] || null,
       });
     }
   }
 
   // Verify the latest state of all declared SECURITY DEFINER functions
   for (const [funcName, info] of functionDefinitions.entries()) {
+    if (info.brokenCall) {
+      console.error(`[FAIL] Function "${funcName}" calls ${info.brokenCall}...), which does not exist (${info.file})`);
+      failures++;
+    }
     if (!info.hasSearchPath) {
       // Check if forward migration 038 patches this
       console.error(`[FAIL] SECURITY DEFINER function "${funcName}" missing SET search_path (last seen in ${info.file})`);
