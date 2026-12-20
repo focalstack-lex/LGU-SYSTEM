@@ -128,9 +128,9 @@ const Api = (() => {
           if (path.startsWith('/events')) {
             invalidateCache('/events', '/reports', '/dashboard');
           } else if (path.startsWith('/transactions')) {
-            invalidateCache('/transactions', '/reports', '/dashboard', '/income');
+            invalidateCache('/transactions', '/events', '/reports', '/dashboard', '/income');
           } else if (path.startsWith('/admin')) {
-            invalidateCache('/admin', '/reports', '/transactions', '/dashboard');
+            invalidateCache('/admin', '/events', '/reports', '/transactions', '/dashboard');
           } else if (path.startsWith('/units')) {
             invalidateCache('/units/my');
           } else {
@@ -251,7 +251,7 @@ const Api = (() => {
       // Step 1: Core data (Events, Transactions, Dashboard summary)
       await Promise.allSettled([
         events.list(),
-        transactions.list({ limit: 200 }),
+        transactions.list({ limit: 100 }),
         reports.summary(),
         announcements.list(),
       ]);

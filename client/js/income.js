@@ -53,9 +53,9 @@ const Income = (() => {
       <tr>
         <td>${UI.dateStr(tx.transaction_date)}</td>
         <td>${UI.renderStatusBadge(tx.type)}</td>
-        <td>${tx.description}</td>
+        <td>${UI.esc(tx.description)}</td>
         <td class="tx-amount ${tx.type}">+${UI.currency(tx.amount)}</td>
-        <td style="color:var(--text-secondary);font-size:0.82rem">${tx.profiles?.full_name || 'System'}</td>
+        <td style="color:var(--text-secondary);font-size:0.82rem">${UI.esc(tx.profiles?.full_name || 'System')}</td>
       </tr>
     `).join('');
   }
@@ -72,7 +72,7 @@ const Income = (() => {
     container.innerHTML = txs.map(tx => `
       <div class="data-card">
         <div class="data-card-header">
-          <strong style="font-size:0.92rem;color:var(--text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${tx.description}</strong>
+          <strong style="font-size:0.92rem;color:var(--text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${UI.esc(tx.description)}</strong>
           ${UI.renderStatusBadge(tx.type)}
         </div>
         <div class="data-card-row">
@@ -81,7 +81,7 @@ const Income = (() => {
         </div>
         <div class="data-card-row">
           <span class="data-card-label">Added By</span>
-          <span>${tx.profiles?.full_name || 'System'}</span>
+          <span>${UI.esc(tx.profiles?.full_name || 'System')}</span>
         </div>
         <div class="data-card-row" style="margin-top:0.35rem;">
           <span class="data-card-label">Amount</span>
@@ -122,7 +122,7 @@ const Income = (() => {
         });
 
         form.reset();
-        document.getElementById('inc-date').value = new Date().toISOString().split('T')[0];
+        document.getElementById('inc-date').value = UI.todayStr();
         
         await load(); // refresh table
         // Optional: Trigger dashboard refresh if required by other components
@@ -140,7 +140,7 @@ const Income = (() => {
     });
 
     form._bound = true;
-    document.getElementById('inc-date').value = new Date().toISOString().split('T')[0];
+    document.getElementById('inc-date').value = UI.todayStr();
   }
 
   return { load, bindForm };

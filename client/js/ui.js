@@ -117,6 +117,12 @@ const UI = (() => {
     });
   }
 
+  // Today as YYYY-MM-DD in Philippine time. toISOString() is UTC, which is
+  // still yesterday in Manila until 8:00 AM.
+  function todayStr() {
+    return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Manila' });
+  }
+
   function dateStr(dateString) {
     if (!dateString) return '-';
     const match = String(dateString).trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
@@ -614,7 +620,7 @@ const UI = (() => {
     document.body.classList.remove('modal-open');
   }
 
-  return { VIEW_GROUPS, groupOf, showView, showScreen, setSplashView, toast, currency, dateStr, esc, capitalize, renderStatusBadge, setAdminVisibility, setOfficerVisibility, setLoading, setEmpty, dataState, syncThemeColor, initAutoHideBottomNav, moveNavIndicator, initNavIndicators, lockScrollbar, unlockScrollbar, trapDialog, confirmDialog };
+  return { VIEW_GROUPS, groupOf, showView, showScreen, setSplashView, toast, currency, todayStr, dateStr, esc, capitalize, renderStatusBadge, setAdminVisibility, setOfficerVisibility, setLoading, setEmpty, dataState, syncThemeColor, initAutoHideBottomNav, moveNavIndicator, initNavIndicators, lockScrollbar, unlockScrollbar, trapDialog, confirmDialog };
 })();
 
 // Module build (Vite): the page scripts are ES modules, so this namespace is
