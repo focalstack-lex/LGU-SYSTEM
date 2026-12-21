@@ -1,7 +1,7 @@
 <!-- code-map
-generated: 2026-12-20T13:40:05.281Z
-commit: e522899
-fingerprint: 74f647b8133502c8
+generated: 2026-12-21T13:56:39.286Z
+commit: 06bddc0
+fingerprint: 4dc75d5ba6861dfc
 -->
 # Code Map (Agent Navigation)
 
@@ -15,7 +15,7 @@ disagree, the code wins and the map is regenerated.
 ## Summary
 
 - Files indexed: 226
-- Total lines indexed: 60,019
+- Total lines indexed: 60,171
 - Anchor index emitted for files over 300 lines: 43
 
 ### Areas
@@ -25,11 +25,11 @@ disagree, the code wins and the map is regenerated.
 | `.` | 2 | 2,221 |
 | `client` | 11 | 3,970 |
 | `client/feedback` | 2 | 227 |
-| `client/js` | 35 | 14,920 |
+| `client/js` | 35 | 14,942 |
 | `client/js/entry` | 11 | 102 |
 | `client/js/faculty` | 1 | 489 |
 | `client/js/officer` | 2 | 3,324 |
-| `client/styles` | 12 | 16,849 |
+| `client/styles` | 12 | 16,979 |
 | `electron` | 3 | 358 |
 | `scripts` | 74 | 8,065 |
 | `server` | 1 | 267 |
@@ -78,7 +78,7 @@ disagree, the code wins and the map is regenerated.
 |---|---:|---|
 | `ai-assistant.js` | 1501 | Grizz: COE Mascot AI Assistant |
 | `app.js` | 1154 | Main Application Router |
-| `profile-page.js` | 978 | Standalone Profile & Settings Page (/profile) |
+| `profile-page.js` | 979 | Standalone Profile & Settings Page (/profile) |
 | `units.js` | 943 | Credit Unit Tracker View Module |
 | `admin.js` | 905 | Admin View Module (Phase 4) |
 | `cv-builder.js` | 883 | College of Engineering CV Builder |
@@ -89,14 +89,14 @@ disagree, the code wins and the map is regenerated.
 | `reports.js` | 534 | client/js/reports.js - Phase 3 Reporting |
 | `grizz-recommend.js` | 525 | Pure "next load" recommendation engine. |
 | `dashboard.js` | 523 | Dashboard View Module |
+| `extension-shell.js` | 421 | Shared Standalone Extension Shell |
 | `receipt-modal.js` | 413 | In-System Receipt Lightbox & Preview Modal |
-| `extension-shell.js` | 402 | Shared Standalone Extension Shell |
 | `transactions.js` | 393 | Transactions View Module |
 | `notifications.js` | 295 | Real-time Contextual Notification System |
 | `events.js` | 269 | Events View Module |
 | `dropdown.js` | 266 | Custom animated dropdowns |
 | `receipt-capture.js` | 260 | In-System Camera Receipt Capture |
-| `transparency.js` | 257 | COE Financial Transparency Extension |
+| `transparency.js` | 259 | COE Financial Transparency Extension |
 | `auth.js` | 246 | Authentication Module |
 | `feedback.js` | 233 | /feedback portal |
 | `feedback-view.js` | 194 | developer-only feedback viewer (/feedback/view) |
@@ -150,7 +150,7 @@ disagree, the code wins and the map is regenerated.
 | `ai.css` | 1632 | Grizz - COE Bear AI Assistant Styles |
 | `landing.css` | 713 | Editorial Landing Hub (/ & /home) |
 | `cv-builder.css` | 567 | College of Engineering CV Builder |
-| `extension-shell.css` | 421 | Shared Standalone Extension Shell |
+| `extension-shell.css` | 551 | Shared Standalone Extension Shell |
 | `transparency.css` | 352 | Public Transparency Extension |
 | `profile.css` | 321 | Standalone Profile & Settings Page (/profile) |
 | `legal.css` | 267 | Static Legal, Privacy, Terms & Accessibility Page (/legal) |
@@ -636,7 +636,7 @@ resolves to a window instead of a full read.
 - 1122: `#profile-security-email` | 1128: `#profile-new-password` | 1133: `#profile-confirm-password`
 - 1136: `#profile-security-feedback` | 1139: `#profile-save-security-btn`
 
-### `client/js/profile-page.js` (978 lines)
+### `client/js/profile-page.js` (979 lines)
 
 - 7: `ProfilePage()` | 9: `S()` | 42: `computeEnrollmentYear()`
 - 48: `avatarMarkup()` | 53: `ch()` | 57: `setDirty()`
@@ -768,6 +768,10 @@ resolves to a window instead of a full read.
 
 - 1: `cv-builder.css - College of Engineering CV Builder`
 
+### `client/styles/extension-shell.css` (551 lines)
+
+- 1: `extension-shell.css - Shared Standalone Extension Shell`
+
 ### `client/js/reports.js` (534 lines)
 
 - 13: `reportsSkeleton()` | 52: `initReports()` | 125: `fmt()`
@@ -831,9 +835,14 @@ resolves to a window instead of a full read.
 - 31: `loadSubmissionFor()` | 187: `termLabel()` | 189: `notifyStudent()`
 - 190: `activeItems()` | 201: `changes()` | 261: `active()`
 
-### `client/styles/extension-shell.css` (421 lines)
+### `client/js/extension-shell.js` (421 lines)
 
-- 1: `extension-shell.css - Shared Standalone Extension Shell`
+- 7: `ExtensionShell()` | 11: `esc()` | 21: `resolveEl()`
+- 26: `getTheme()` | 32: `applyTheme()` | 54: `toggleTheme()`
+- 58: `getThemeColor()` | 64: `renderHeader()` | 128: `setStatus()`
+- 141: `renderLoading()` | 169: `renderState()` | 191: `actionsHtml()`
+- 228: `renderEmpty()` | 232: `renderError()` | 237: `toast()`
+- 257: `initAuthGate()` | 286: `showGate()` | 381: `handleSession()`
 
 ### `server/routes/reports.js` (421 lines)
 
@@ -859,15 +868,6 @@ resolves to a window instead of a full read.
 - 52: `cvList()` | 76: `cvEntries()` | 107: `cvYear()`
 - 114: `cvEducation()` | 115: `e()` | 116: `program()`
 - 127: `defaultEducation()` | 142: `fetchVerifiedMilestones()`
-
-### `client/js/extension-shell.js` (402 lines)
-
-- 7: `ExtensionShell()` | 11: `esc()` | 21: `resolveEl()`
-- 26: `getTheme()` | 32: `applyTheme()` | 54: `toggleTheme()`
-- 58: `getThemeColor()` | 64: `renderHeader()` | 128: `setStatus()`
-- 141: `renderLoading()` | 169: `renderState()` | 191: `actionsHtml()`
-- 228: `renderEmpty()` | 232: `renderError()` | 237: `toast()`
-- 257: `initAuthGate()` | 284: `showGate()` | 362: `handleSession()`
 
 ### `client/js/transactions.js` (393 lines)
 

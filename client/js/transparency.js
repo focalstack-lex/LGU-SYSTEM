@@ -233,6 +233,8 @@ const TransparencyExtension = (() => {
     shell.initAuthGate('pt-root', {
       title: 'Sign in with your COE account',
       subtitle: 'Financial transparency records are restricted to College of Engineering students and officers.',
+      eyebrow: 'Students & Officers',
+      note: 'Read-only access. Nothing can be changed from this page.',
       onAuthenticated: (session) => {
         if (window.Api?.setScope) window.Api.setScope(session.user.id);
         load();

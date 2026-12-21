@@ -953,6 +953,7 @@ const ProfilePage = (() => {
     shell.initAuthGate('prof-root', {
       title: 'Sign in to manage your profile',
       subtitle: 'Use your College of Engineering Google account or portal password.',
+      eyebrow: 'My Profile',
       onAuthenticated: (session) => {
         if (window.Api?.setScope) window.Api.setScope(session.user.id);
         load(session);
