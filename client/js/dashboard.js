@@ -320,7 +320,7 @@ const Dashboard = (() => {
         card.setAttribute('tabindex', '0');
         card.querySelector('.stat-retry-btn')?.remove();
       }
-      const today = new Date().toISOString().slice(0, 10);
+      const today = UI.todayStr();
       const next = (events || [])
         .filter(ev => ev.event_date && ev.event_date >= today && ev.status !== 'archived')
         .sort((a, b) => a.event_date.localeCompare(b.event_date))[0];
@@ -377,16 +377,16 @@ const Dashboard = (() => {
       container.innerHTML = txs.map(tx => `
         <div class="tx-item">
           <div class="tx-item-left">
-            <div class="tx-title" title="${tx.description}">${tx.description}</div>
+            <div class="tx-title" title="${UI.esc(tx.description)}">${UI.esc(tx.description)}</div>
             <div class="tx-sub-info">
               <span class="tx-type-pill tx-type-${tx.type}">${UI.capitalize(tx.type)}</span>
-              ${tx.event_name ? `<span class="tx-event-name">&bull; ${tx.event_name}</span>` : ''}
+              ${tx.events?.event_name ? `<span class="tx-event-name">&bull; ${UI.esc(tx.events.event_name)}</span>` : ''}
               <span class="tx-date">&bull; ${UI.dateStr(tx.transaction_date)}</span>
             </div>
           </div>
           <div class="tx-item-right">
             <div class="tx-amount ${tx.type}">
-              ${tx.type === 'expense' ? '-' : '+'}${UI.currency(tx.amount)}
+              ${tx.type === 'expense' || tx.direction === 'out' ? '-' : '+'}${UI.currency(tx.amount)}
             </div>
           </div>
         </div>

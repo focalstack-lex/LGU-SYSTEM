@@ -4,6 +4,7 @@
 const SibApiV3Sdk = require('sib-api-v3-sdk');
 const supabase = require('./supabase');
 const { logError } = require('./logger');
+const { escapeHtml } = require('./validate');
 
 const APP_URL = process.env.APP_URL || 'https://coelgu-system.engineer';
 
@@ -60,10 +61,10 @@ function buildEmailTemplate({ subject, preheader, content }) {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${subject}</title>
+  <title>${escapeHtml(subject)}</title>
 </head>
 <body style="margin:0;padding:0;background-color:#F8FAFC;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;-webkit-font-smoothing:antialiased;color:#0F172A;">
-  <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${preheader}</div>
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${escapeHtml(preheader)}</div>
   
   <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F8FAFC;padding:32px 16px;">
     <tr>
@@ -149,9 +150,9 @@ async function sendAnnouncementEmail(title, body) {
           <span style="display:block;font-size:10px;font-weight:700;color:#64748B;letter-spacing:1px;text-transform:uppercase;">NOTICE</span>
           <span style="font-size:14px;font-weight:700;color:#FF5533;">ANNOUNCEMENT</span>
         </div>
-        <h2 style="margin:0 0 12px;color:#0F172A;font-size:18px;font-weight:700;line-height:1.3;">${title}</h2>
+        <h2 style="margin:0 0 12px;color:#0F172A;font-size:18px;font-weight:700;line-height:1.3;">${escapeHtml(title)}</h2>
         <div style="margin-bottom:20px;border-top:1px solid #E2E8F0;padding-top:14px;">
-          <p style="margin:0;color:#334155;line-height:1.6;white-space:pre-wrap;font-size:14px;">${body}</p>
+          <p style="margin:0;color:#334155;line-height:1.6;white-space:pre-wrap;font-size:14px;">${escapeHtml(body)}</p>
         </div>
         <div style="margin-top:24px;">
           <a href="${APP_URL}" style="display:inline-block;background:#FF5533;color:#FFFFFF;padding:10px 24px;border-radius:6px;text-decoration:none;font-weight:600;font-size:13px;">Open Portal</a>
@@ -203,7 +204,7 @@ async function sendNewEventEmail(event) {
           <span style="display:block;font-size:10px;font-weight:700;color:#64748B;letter-spacing:1px;text-transform:uppercase;">EVENT</span>
           <span style="font-size:14px;font-weight:700;color:#0284C7;">NEW EVENT SCHEDULED</span>
         </div>
-        <h2 style="margin:0 0 6px;color:#0F172A;font-size:18px;font-weight:700;line-height:1.3;">${event.event_name}</h2>
+        <h2 style="margin:0 0 6px;color:#0F172A;font-size:18px;font-weight:700;line-height:1.3;">${escapeHtml(event.event_name)}</h2>
         <p style="margin:0 0 16px;color:#64748B;font-size:13px;">A new event has been posted to the council calendar.</p>
 
         <div style="margin-bottom:20px;border-top:1px solid #E2E8F0;padding-top:14px;text-align:left;">
@@ -220,7 +221,7 @@ async function sendNewEventEmail(event) {
           ${event.description ? `
             <div style="border-top:1px solid #F1F5F9;padding-top:12px;margin-top:12px;">
               <span style="display:block;font-size:11px;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:2px;">Description</span>
-              <p style="margin:0;font-size:13px;color:#334155;line-height:1.5;">${event.description}</p>
+              <p style="margin:0;font-size:13px;color:#334155;line-height:1.5;">${escapeHtml(event.description)}</p>
             </div>
           ` : ''}
         </div>
@@ -267,7 +268,7 @@ async function sendAccountApprovalEmail(userEmail, userName = 'COE Member') {
           <span style="display:block;font-size:10px;font-weight:700;color:#64748B;letter-spacing:1px;text-transform:uppercase;">ACCOUNT</span>
           <span style="font-size:14px;font-weight:700;color:#16A34A;">VERIFIED & ACTIVE</span>
         </div>
-        <h2 style="margin:0 0 8px;color:#0F172A;font-size:18px;font-weight:700;line-height:1.3;text-align:left;">Welcome, ${userName}</h2>
+        <h2 style="margin:0 0 8px;color:#0F172A;font-size:18px;font-weight:700;line-height:1.3;text-align:left;">Welcome, ${escapeHtml(userName)}</h2>
         <p style="margin:0 0 20px;color:#475569;font-size:14px;line-height:1.6;text-align:left;">Your account has been verified by the council administration. You may now log in to access the COE student & academic portal.</p>
         <div style="margin-top:24px;">
           <a href="${APP_URL}" style="display:inline-block;background:#FF5533;color:#FFFFFF;padding:10px 24px;border-radius:6px;text-decoration:none;font-weight:600;font-size:13px;">Log In to Portal</a>
@@ -348,7 +349,7 @@ async function sendLoadStatusEmail({ to, name = 'COE Student', status, milestone
     const changeHtml = changes && changes.length
       ? `<div style="margin:16px 0;padding:12px;border-left:3px solid #D97706;background:#FFFBEB;text-align:left;">
            <div style="font-size:11px;font-weight:700;color:#B45309;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px;">Changes by Program Head</div>
-           <ul style="margin:0;padding-left:18px;color:#78350F;font-size:13px;line-height:1.5;">${changes.map(c => `<li style="margin-bottom:3px;">${c}</li>`).join('')}</ul>
+           <ul style="margin:0;padding-left:18px;color:#78350F;font-size:13px;line-height:1.5;">${changes.map(c => `<li style="margin-bottom:3px;">${escapeHtml(c)}</li>`).join('')}</ul>
          </div>`
       : '';
 
@@ -357,12 +358,12 @@ async function sendLoadStatusEmail({ to, name = 'COE Student', status, milestone
       <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:16px 0;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:6px;padding:12px 14px;text-align:left;">
         <tr>
           <td style="padding:3px 0;font-size:12px;color:#64748B;">Student:</td>
-          <td align="right" style="padding:3px 0;font-size:12px;font-weight:700;color:#0F172A;">${studentName}</td>
+          <td align="right" style="padding:3px 0;font-size:12px;font-weight:700;color:#0F172A;">${escapeHtml(studentName)}</td>
         </tr>
         ${course ? `
           <tr>
             <td style="padding:3px 0;font-size:12px;color:#64748B;">Program:</td>
-            <td align="right" style="padding:3px 0;font-size:12px;font-weight:700;color:#0F172A;">${course}</td>
+            <td align="right" style="padding:3px 0;font-size:12px;font-weight:700;color:#0F172A;">${escapeHtml(course)}</td>
           </tr>
         ` : ''}
         <tr>
@@ -390,7 +391,7 @@ async function sendLoadStatusEmail({ to, name = 'COE Student', status, milestone
              ${itemList.map(i => `
                <tr>
                  <td style="padding:6px 0;border-bottom:1px solid #F1F5F9;color:#1E293B;font-size:13px;line-height:1.5;">
-                   <span style="color:#FF5533;font-weight:700;margin-right:6px;">•</span> <strong>${i.code || ''}</strong>${i.title ? ` - ${i.title}` : ''}${i.addedByHead ? ' <span style="color:#D97706;font-size:11px;">(added by Program Head)</span>' : ''}
+                   <span style="color:#FF5533;font-weight:700;margin-right:6px;">•</span> <strong>${escapeHtml(i.code)}</strong>${i.title ? ` - ${escapeHtml(i.title)}` : ''}${i.addedByHead ? ' <span style="color:#D97706;font-size:11px;">(added by Program Head)</span>' : ''}
                  </td>
                  ${i.units ? `<td width="65" align="right" style="padding:6px 0;border-bottom:1px solid #F1F5F9;color:#64748B;font-size:12px;font-weight:600;white-space:nowrap;">${i.units} units</td>` : ''}
                </tr>
@@ -417,7 +418,7 @@ async function sendLoadStatusEmail({ to, name = 'COE Student', status, milestone
           <span style="display:block;font-size:10px;font-weight:700;color:#64748B;letter-spacing:1px;text-transform:uppercase;">ENROLLMENT STATUS</span>
           <span style="font-size:14px;font-weight:700;color:${cfg.color};">${cfg.label}</span>
         </div>
-        <p style="margin:0 0 8px;color:#0F172A;font-size:15px;font-weight:600;text-align:left;">Hi ${studentName},</p>
+        <p style="margin:0 0 8px;color:#0F172A;font-size:15px;font-weight:600;text-align:left;">Hi ${escapeHtml(studentName)},</p>
         <p style="margin:0 0 12px;color:#334155;font-size:14px;line-height:1.6;text-align:left;">${heading}</p>
         ${subline ? `<p style="margin:0 0 14px;color:#64748B;font-size:13px;line-height:1.6;text-align:left;">${subline}</p>` : ''}
         ${metaHtml}

@@ -28,6 +28,7 @@ const OfficerApp = (() => {
   let _profile   = null;
   let _events    = [];
   let _txs       = [];
+  let _availableFund = 0; // General Fund limit, computed by the server
   let _loaded    = {};   // section -> loaded once
   let _receipt   = null; // pending receipt for the record form
 
@@ -177,7 +178,7 @@ const OfficerApp = (() => {
       ProfileModal.syncAvatars(profile.avatar_url, name);
     } else {
       if (profile.avatar_url) {
-        $('of-avatar').innerHTML = `<img src="${profile.avatar_url}" alt="${esc(name)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />`;
+        $('of-avatar').innerHTML = `<img src="${esc(profile.avatar_url)}" alt="${esc(name)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />`;
       } else {
         $('of-avatar').textContent = (name[0] || '?').toUpperCase();
       }
@@ -305,12 +306,14 @@ const OfficerApp = (() => {
   }
 
   async function refreshCoreData() {
-    const [events, txs] = await Promise.all([
+    const [events, txs, summary] = await Promise.all([
       Api.events.list(),
-      Api.transactions.list({ limit: 200 })
+      Api.transactions.list({ limit: 100 }), // newest rows only; never total these
+      Api.reports.summary()
     ]);
     _events = events;
     _txs = txs;
+    _availableFund = Number(summary.availableGeneralFund ?? summary.remainingBalance) || 0;
   }
 
   // ---------- Navigation ----------
@@ -821,16 +824,10 @@ const OfficerApp = (() => {
     const reserved = Number(summary.breakdown?.reserved_envelopes || 0);
     const total    = Number(summary.remainingBalance || 0) + reserved;
 
-    // Month-to-date net from the transaction list
-    const now = new Date();
-    const monthPrefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-    let mtdIn = 0, mtdOut = 0;
-    (_txs || []).forEach(tx => {
-      if ((tx.transaction_date || '').startsWith(monthPrefix)) {
-        if (tx.type === 'expense') mtdOut += Number(tx.amount);
-        else mtdIn += Number(tx.amount);
-      }
-    });
+    // Month-to-date totals from the monthly report, which covers the full ledger
+    const monthPrefix = UI.todayStr().slice(0, 7);
+    const mtd = (monthly || []).find(m => m.month === monthPrefix) || {};
+    const mtdIn = Number(mtd.income) || 0, mtdOut = Number(mtd.expense) || 0;
 
     $('of-overview-stats').innerHTML = `
       <div class="of-stat">
@@ -1047,7 +1044,7 @@ const OfficerApp = (() => {
     const eventSel = $('of-tx-event');
     const allocField = $('of-tx-alloc-field');
 
-    $('of-tx-date').value = new Date().toISOString().split('T')[0];
+    $('of-tx-date').value = UI.todayStr();
 
     const updateAllocVisibility = () => {
       allocField.style.display = (typeSel.value === 'expense' && eventSel.value) ? 'block' : 'none';
@@ -1122,7 +1119,7 @@ const OfficerApp = (() => {
 
         e.target.reset();
         clearReceiptChip();
-        $('of-tx-date').value = new Date().toISOString().split('T')[0];
+        $('of-tx-date').value = UI.todayStr();
         if (typeof Api !== 'undefined' && Api.invalidateCache) {
           Api.invalidateCache('/reports', '/transactions', '/dashboard', '/income', '/events');
         }
@@ -1198,26 +1195,7 @@ const OfficerApp = (() => {
   }
 
   function getAvailableGeneralFundSync() {
-    let totalIncome = 0;
-    let dashboardExpense = 0;
-    let reservedEnvelopes = 0;
-
-    (_events || []).forEach(e => {
-      if (e.status !== 'archived') {
-        reservedEnvelopes += Number(e.allocated_budget || 0);
-      }
-    });
-
-    (_txs || []).forEach(tx => {
-      if (['donation', 'collection', 'allocation'].includes(tx.type)) {
-        totalIncome += Number(tx.amount || 0);
-      }
-      if (tx.type === 'expense' && !tx.use_allocation) {
-        dashboardExpense += Number(tx.amount || 0);
-      }
-    });
-
-    return Math.max(0, totalIncome - dashboardExpense - reservedEnvelopes);
+    return Math.max(0, _availableFund);
   }
 
   function updateCreateEventBudgetUI() {
@@ -1280,7 +1258,7 @@ const OfficerApp = (() => {
       }
       box.classList.remove('hidden');
       const fmt = (id) => {
-        if (id === 'GENERAL') return `₱${fmtNum(0)} + general fund`;
+        if (id === 'GENERAL') return `₱${fmtNum(getAvailableGeneralFundSync())}`;
         const ev = _events.find(e => e.id === id);
         return ev ? `₱${fmtNum(ev.computed_remaining)}` : '-';
       };

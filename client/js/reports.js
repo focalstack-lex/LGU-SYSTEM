@@ -202,18 +202,18 @@ function buildReportsHTML(summary, monthly, events) {
             <tbody>
               ${events.map(ev => `
                 <tr>
-                  <td><strong>${ev.event_name}</strong></td>
+                  <td><strong>${UI.esc(ev.event_name)}</strong></td>
                   <td>${fmt(ev.allocated_budget)}</td>
                   <td>${fmt(ev.computed_remaining || 0)}</td>
                   <td>${UI.renderStatusBadge(ev.status)}</td>
                   ${isAdmin ? `<td style="text-align:center;">
                     <div style="display:inline-flex;gap:.5rem;">
                       <button class="tx-action-btn admin-only" style="font-size:.8rem;padding:.35rem .8rem;"
-                        data-pdf="${ev.id}" data-name="${ev.event_name}">
+                        data-pdf="${ev.id}" data-name="${UI.esc(ev.event_name)}">
                         <iconify-icon icon="solar:document-text-linear" style="font-size:.85rem; margin-right:.3rem"></iconify-icon>PDF
                       </button>
                       <button class="tx-action-btn admin-only" style="font-size:.8rem;padding:.35rem .8rem;"
-                        data-excel="${ev.id}" data-name="${ev.event_name}">
+                        data-excel="${ev.id}" data-name="${UI.esc(ev.event_name)}">
                         <iconify-icon icon="solar:clipboard-list-linear" style="font-size:.85rem; margin-right:.3rem"></iconify-icon>Excel
                       </button>
                     </div>
@@ -228,7 +228,7 @@ function buildReportsHTML(summary, monthly, events) {
           ${events.map(ev => `
             <div class="data-card">
               <div class="data-card-header">
-                <strong style="font-size:1rem;color:var(--text-primary);">${ev.event_name}</strong>
+                <strong style="font-size:1rem;color:var(--text-primary);">${UI.esc(ev.event_name)}</strong>
                 ${UI.renderStatusBadge(ev.status)}
               </div>
               
@@ -244,10 +244,10 @@ function buildReportsHTML(summary, monthly, events) {
               </div>
 
               <div class="data-card-actions" style="margin-top:1rem;padding-top:0.5rem;gap:0.4rem;">
-                <button class="tx-action-btn admin-only" style="padding:0.4rem 0.75rem;font-size:0.8rem;" data-pdf="${ev.id}" data-name="${ev.event_name}">
+                <button class="tx-action-btn admin-only" style="padding:0.4rem 0.75rem;font-size:0.8rem;" data-pdf="${ev.id}" data-name="${UI.esc(ev.event_name)}">
                   <iconify-icon icon="solar:document-text-linear"></iconify-icon> PDF
                 </button>
-                <button class="tx-action-btn admin-only" style="padding:0.4rem 0.75rem;font-size:0.8rem;" data-excel="${ev.id}" data-name="${ev.event_name}">
+                <button class="tx-action-btn admin-only" style="padding:0.4rem 0.75rem;font-size:0.8rem;" data-excel="${ev.id}" data-name="${UI.esc(ev.event_name)}">
                   <iconify-icon icon="solar:clipboard-list-linear"></iconify-icon> Excel
                 </button>
               </div>

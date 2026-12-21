@@ -260,7 +260,7 @@ router.post('/submissions/:id/submit', async (req, res) => {
       });
     }
 
-    logAudit(req.user.id, 'ENROLLMENT_SUBMIT', { submission_id: submission.id, items: count });
+    logAudit(req.user.id, 'ENROLLMENT_SUBMIT', { submission_id: submission.id, items: active.length });
     res.json({ submission: updated });
   } catch (err) {
     logError('enrollment/submit', err);

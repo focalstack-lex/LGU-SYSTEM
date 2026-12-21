@@ -3,14 +3,33 @@
 // =============================================
 
 /**
- * Strips all HTML tags from a string to prevent XSS in PDFs, emails, and DB.
+ * Strips HTML tags before text is stored. It does NOT encode anything: stored
+ * text stays exactly as typed, and each output escapes for its own format
+ * (UI.esc in the client, escapeHtml in emails). Encoding here as well showed
+ * "Food &amp; drinks" in reports and on screen.
  */
 function sanitizeText(str) {
   if (typeof str !== 'string') return str;
   return str
     .replace(/<[^>]*>/g, '')       // strip HTML tags
-    .replace(/&/g, '&amp;')        // encode ampersands last
     .trim();
+}
+
+/**
+ * Escapes a value for HTML text or a quoted attribute (used by emails).
+ */
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, c => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+  ));
+}
+
+/**
+ * Today's date (YYYY-MM-DD) in Philippine time. toISOString() is UTC, which is
+ * still yesterday in Manila until 8:00 AM.
+ */
+function todayInManila() {
+  return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Manila' });
 }
 
 /**
@@ -97,6 +116,8 @@ function assertRequired(fields) {
 
 module.exports = {
   sanitizeText,
+  escapeHtml,
+  todayInManila,
   validateDriveUrl,
   isPositiveNumber,
   isValidEnum,

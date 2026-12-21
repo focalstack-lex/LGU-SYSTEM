@@ -2,6 +2,7 @@ const express  = require('express');
 const router   = express.Router();
 const supabase = require('../lib/supabase');
 const { sanitizeText, isPositiveNumber, isValidEnum, isValidUUID, assertRequired } = require('../lib/validate');
+const { fetchLedger, eventStats, statsByEvent, eventRemaining, generalFund } = require('../lib/ledger');
 const { logAudit } = require('../lib/audit');
 const { sendNewEventEmail } = require('../lib/email');
 const { requireAdmin, requireGovernorOrAdmin, requireOfficer } = require('../middleware/roles');
@@ -19,36 +20,15 @@ router.get('/', async (req, res) => {
 
   const [{ data: events, error: evtErr }, { data: transactions, error: txErr }] = await Promise.all([
     eventsQuery,
-    supabase.from('transactions').select('event_id, type, amount, use_allocation, direction')
+    fetchLedger(supabase)
   ]);
 
-  if (evtErr) return res.status(500).json({ error: 'Failed to fetch events.' });
+  if (evtErr || txErr) return res.status(500).json({ error: 'Failed to fetch events.' });
 
-  const txStats = {};
-  if (transactions) {
-    transactions.forEach(tx => {
-      if (!txStats[tx.event_id]) txStats[tx.event_id] = { income: 0, expenses: 0, alloc_expenses: 0, transfers_in: 0, transfers_out: 0 };
-      if (tx.type === 'expense') {
-        txStats[tx.event_id].expenses += Number(tx.amount);
-        if (tx.use_allocation) {
-          txStats[tx.event_id].alloc_expenses += Number(tx.amount);
-        }
-      } else if (tx.type === 'transfer') {
-        if (tx.direction === 'in') {
-          txStats[tx.event_id].transfers_in += Number(tx.amount);
-        } else if (tx.direction === 'out') {
-          txStats[tx.event_id].transfers_out += Number(tx.amount);
-        }
-      } else if (tx.type === 'allocation') {
-        txStats[tx.event_id].transfers_in += Number(tx.amount);
-      } else {
-        txStats[tx.event_id].income += Number(tx.amount);
-      }
-    });
-  }
+  const txStats = statsByEvent(transactions);
 
   const enrichedEvents = events.map(ev => {
-    const stats = txStats[ev.id] || { income: 0, expenses: 0, alloc_expenses: 0, transfers_in: 0, transfers_out: 0 };
+    const stats = txStats.get(ev.id) || eventStats([]);
     return {
       ...ev,
       funding_source: ev.funding_source || 'General Fund',
@@ -56,7 +36,7 @@ router.get('/', async (req, res) => {
       computed_income: stats.income,
       // Event remaining budget strictly enforces the initial allocation,
       // adjusted for paired transfers (in/out) and allocation-funded expenses
-      computed_remaining: Number(ev.allocated_budget) + stats.transfers_in - stats.transfers_out - stats.alloc_expenses
+      computed_remaining: eventRemaining(ev, stats)
     };
   });
 
@@ -80,29 +60,7 @@ router.get('/:id', async (req, res) => {
   if (evtErr) return res.status(404).json({ error: 'Event not found.' });
   if (txErr)  return res.status(500).json({ error: 'Failed to fetch transactions.' });
 
-  let expenses = 0;
-  let alloc_expenses = 0;
-  let income = 0;
-  let transfers_in = 0;
-  let transfers_out = 0;
-  if (transactions) {
-    transactions.forEach(tx => {
-      if (tx.type === 'expense') {
-        expenses += Number(tx.amount);
-        if (tx.use_allocation) alloc_expenses += Number(tx.amount);
-      } else if (tx.type === 'transfer') {
-        if (tx.direction === 'in') {
-          transfers_in += Number(tx.amount);
-        } else if (tx.direction === 'out') {
-          transfers_out += Number(tx.amount);
-        }
-      } else if (tx.type === 'allocation') {
-        transfers_in += Number(tx.amount);
-      } else {
-        income += Number(tx.amount);
-      }
-    });
-  }
+  const stats = eventStats(transactions);
 
   // Receipts stored in the private 'receipts' bucket are signed per request
   // (1-hour expiry). Legacy http(s) links such as Google Drive pass through.
@@ -120,9 +78,9 @@ router.get('/:id', async (req, res) => {
 
   res.json({
     ...event,
-    computed_expenses: expenses,
-    computed_income: income,
-    computed_remaining: Number(event.allocated_budget) + transfers_in - transfers_out - alloc_expenses,
+    computed_expenses: stats.expenses,
+    computed_income: stats.income,
+    computed_remaining: eventRemaining(event, stats),
     transactions: signedTransactions
   });
 });
@@ -160,7 +118,7 @@ router.post('/', requireGovernorOrAdmin, async (req, res) => {
   // 5. Validate against Available General Fund balance
   const requestedBudget = Number(allocated_budget);
   const [{ data: txs, error: txErr }, { data: existingEvents, error: evErr }] = await Promise.all([
-    supabase.from('transactions').select('type, amount, use_allocation'),
+    fetchLedger(supabase),
     supabase.from('events').select('allocated_budget')
   ]);
 
@@ -168,23 +126,7 @@ router.post('/', requireGovernorOrAdmin, async (req, res) => {
     return res.status(500).json({ error: 'Failed to verify General Fund balance.' });
   }
 
-  let totalIncome = 0;
-  let dashboardExpense = 0;
-  (txs || []).forEach(tx => {
-    if (['donation', 'collection', 'allocation'].includes(tx.type)) {
-      totalIncome += Number(tx.amount || 0);
-    }
-    if (tx.type === 'expense' && !tx.use_allocation) {
-      dashboardExpense += Number(tx.amount || 0);
-    }
-  });
-
-  let totalReservedEnvelopes = 0;
-  (existingEvents || []).forEach(e => {
-    totalReservedEnvelopes += Number(e.allocated_budget || 0);
-  });
-
-  const availableGeneralFund = totalIncome - dashboardExpense - totalReservedEnvelopes;
+  const availableGeneralFund = generalFund(txs, existingEvents).available;
 
   if (requestedBudget > availableGeneralFund) {
     return res.status(400).json({
@@ -294,7 +236,7 @@ router.patch('/:id', requireGovernorOrAdmin, async (req, res) => {
   if (updates.allocated_budget !== undefined) {
     const [{ data: current, error: curErr }, { data: txs, error: txErr }, { data: existingEvents, error: evErr }] = await Promise.all([
       supabase.from('events').select('allocated_budget, remaining_budget').eq('id', id).single(),
-      supabase.from('transactions').select('type, amount, use_allocation'),
+      fetchLedger(supabase),
       supabase.from('events').select('allocated_budget')
     ]);
 
@@ -304,23 +246,7 @@ router.patch('/:id', requireGovernorOrAdmin, async (req, res) => {
     const delta = updates.allocated_budget - Number(current.allocated_budget);
 
     if (delta > 0) {
-      let totalIncome = 0;
-      let dashboardExpense = 0;
-      (txs || []).forEach(tx => {
-        if (['donation', 'collection', 'allocation'].includes(tx.type)) {
-          totalIncome += Number(tx.amount || 0);
-        }
-        if (tx.type === 'expense' && !tx.use_allocation) {
-          dashboardExpense += Number(tx.amount || 0);
-        }
-      });
-
-      let totalReservedEnvelopes = 0;
-      (existingEvents || []).forEach(e => {
-        totalReservedEnvelopes += Number(e.allocated_budget || 0);
-      });
-
-      const availableGeneralFund = totalIncome - dashboardExpense - totalReservedEnvelopes;
+      const availableGeneralFund = generalFund(txs, existingEvents).available;
 
       if (delta > availableGeneralFund) {
         return res.status(400).json({

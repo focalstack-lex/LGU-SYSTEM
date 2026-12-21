@@ -40,7 +40,7 @@ async function loadSubmissionFor(req, res, { forHead = false } = {}) {
 
   const role = req.profile.role;
   const isOwnProgram = role === 'program_head' && submission.student?.course === req.profile.course;
-  if (forHead && !(role === 'admin' || isOwnProgram)) {
+  if ((forHead && role !== 'admin' && !isOwnProgram) || (role === 'program_head' && !isOwnProgram)) {
     res.status(403).json({ error: 'This load belongs to another program.' });
     return null;
   }

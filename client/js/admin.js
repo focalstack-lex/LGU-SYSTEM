@@ -58,7 +58,7 @@ const Admin = (() => {
       _genFundBalance = summary.remainingBalance; // Store available general fund balance
       const activeEvents = _allEvents.filter(ev => ev.status !== 'archived');
       const opts = '<option value="">Select Event</option>' +
-        activeEvents.map(ev => `<option value="${ev.id}" data-rem="${ev.computed_remaining}">${ev.event_name}</option>`).join('');
+        activeEvents.map(ev => `<option value="${ev.id}" data-rem="${ev.computed_remaining}">${UI.esc(ev.event_name)}</option>`).join('');
       document.querySelectorAll('.event-select-dropdown').forEach(el => { el.innerHTML = opts; });
       populateManageEventSelect();
       
@@ -73,7 +73,7 @@ const Admin = (() => {
 
   function setTodayDate() {
     const d = document.getElementById('tx-date');
-    if (d) d.value = new Date().toISOString().split('T')[0];
+    if (d) d.value = UI.todayStr();
   }
 
   // ── Create Event ───────────────────────────────────────────────────────────
@@ -139,7 +139,7 @@ const Admin = (() => {
     if (!sel) return;
     const previous = sel.value;
     sel.innerHTML = '<option value="">Select Event</option>' +
-      _allEvents.map(ev => `<option value="${ev.id}">${ev.event_name}${ev.status === 'archived' ? ' (Archived)' : ''}</option>`).join('');
+      _allEvents.map(ev => `<option value="${ev.id}">${UI.esc(ev.event_name)}${ev.status === 'archived' ? ' (Archived)' : ''}</option>`).join('');
     if (previous && _allEvents.some(ev => ev.id === previous)) {
       sel.value = previous;
     } else {
@@ -753,7 +753,7 @@ const Admin = (() => {
       _auditPage = 1;
       renderAuditTable(document.getElementById('audit-search').value.toLowerCase());
     } catch (err) {
-      document.getElementById('audit-table-container').innerHTML = `<div class="empty-state"><iconify-icon icon="solar:danger-triangle-linear"></iconify-icon> ${err.message}</div>`;
+      document.getElementById('audit-table-container').innerHTML = `<div class="empty-state"><iconify-icon icon="solar:danger-triangle-linear"></iconify-icon> ${UI.esc(err.message)}</div>`;
     }
   }
 
@@ -800,7 +800,7 @@ const Admin = (() => {
       return `
         <div style="display:flex;align-items:center;gap:0.5rem;">
           <iconify-icon icon="${item.icon}" style="font-size:14px;color:${item.color}"></iconify-icon>
-          <span style="font-size:.82rem">${item.label}</span>
+          <span style="font-size:.82rem">${UI.esc(item.label)}</span>
         </div>`;
     };
 
@@ -863,10 +863,10 @@ const Admin = (() => {
               ${pageRows.map(log => `
                 <tr>
                   <td style="font-size:.8rem;white-space:nowrap">${fmtDate(log.created_at)}</td>
-                  <td style="font-size:.8rem">${log.profiles?.full_name || '-'}</td>
+                  <td style="font-size:.8rem">${UI.esc(log.profiles?.full_name || '-')}</td>
                   <td>${actionLabel(log.action)}</td>
-                  <td style="font-size:.78rem;color:var(--text-secondary);max-width:300px;line-height:1.4;" title='${JSON.stringify(log.details || {}).replace(/'/g, '&apos;')}'>
-                    ${formatDetails(log)}
+                  <td style="font-size:.78rem;color:var(--text-secondary);max-width:300px;line-height:1.4;" title="${UI.esc(JSON.stringify(log.details || {}))}">
+                    ${UI.esc(formatDetails(log))}
                   </td>
                 </tr>
               `).join('')}

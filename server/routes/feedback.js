@@ -14,15 +14,16 @@ const { rateLimit, ipKeyGenerator } = require('express-rate-limit');
 const authMiddleware = require('../middleware/auth');
 
 // Feedback is low-value to an attacker and high-noise if spammed:
-// 5 submissions per IP per hour is generous for humans, hostile to bots.
+// 5 submissions per account per hour is generous for humans, hostile to bots.
 // Applies to POST only - the developer viewer (GET) must not be throttled.
 const feedbackLimiter = rateLimit({
   windowMs:        60 * 60 * 1000,
   max:             5,
   standardHeaders: true,
   legacyHeaders:   false,
-  message:         { error: 'Too many submissions from this network. Please try again later.' },
-  keyGenerator:    ipKeyGenerator,
+  message:         { error: 'Too many submissions. Please try again later.' },
+  // Keyed by account: campus Wi-Fi puts everyone behind one IP address.
+  keyGenerator:    (req) => req.user?.id || ipKeyGenerator(req.ip),
 });
 
 const RATING_FIELDS = ['ease', 'accuracy', 'ledger', 'grizz', 'performance'];
@@ -58,7 +59,7 @@ router.post('/', authMiddleware, feedbackLimiter, async (req, res) => {
     row.bug     = clampText(body.bug, 2000);
 
     const program = typeof body.program === 'string' ? body.program.trim().toUpperCase() : '';
-    row.program = PROGRAMS.includes(program) ? program : null;
+    row.program = PROGRAMS.find((p) => p.toUpperCase() === program) || null;
 
     const year = Number(body.year_level);
     row.year_level = Number.isInteger(year) && year >= 1 && year <= 6 ? year : null;
